@@ -115,9 +115,9 @@ Should two or more members actively disagree on a decision:
 
 ---
 
-# 4. Task Ownership
+# 4. Ownership
 
-## 4.1 Ownership
+## 4.1 Task Ownership
 
 Any team member who formally claims (via GH Issue assignee field or in writing in its comments) and begins work on a specific task becomes the temporary owner of that task.
 
@@ -135,7 +135,13 @@ Ownership and task assignment protocol exists to prevent duplicate effort and im
 
 ---
 
-## 4.2 Abandoned Work
+## 4.2 Domain Ownership
+
+Designated owners of specific domains are expected to pursuit clarification on and encourage progress in collaborative efforts involving those domains. Domain ownership does not grant overriding or absolute authority on any domains. It is purely a mechanism for sharing project management duties and responsibilities by distributing purviews. No specific actions are required, but a demonstrated sense of urgency and responsibility concerning an assigned domain is expected.
+
+---
+
+## 4.3 Abandoned Work
 
 A claimed task should receive a meaningful status update, code commit, draft PR, or communication update at least once every 24 hours. If no such update has been provided for 24 hours and attempts to contact the owner receive no response within two (2) additional hours, another team member may assume responsibility for the task.
 
