@@ -6,7 +6,7 @@
 
 |     |     |     |     |     |
 | --- | --- | --- | --- | --- | 
-| Team Members | Sijibomi Doherty | Gabriel Payne | Alex Schectman | Henry Wang |
+| Team Members | Siji Doherty | Gabriel Payne | Alex Schectman | Henry Wang |
 | Ownership | --- | --- | --- | --- |
 
 ---
