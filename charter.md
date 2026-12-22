@@ -7,7 +7,7 @@
 |     |     |     |     |     |
 | --- | --- | --- | --- | --- | 
 | Team Members | Siji Doherty | Gabriel Payne | Alex Schectman | Henry Wang |
-| Ownership | --- | --- | --- | --- |
+| Accountability Domain | API & Identity | UI/UX & Integration | Product Delivery and Foundation | Core Resources & Persistence |
 
 ---
 
