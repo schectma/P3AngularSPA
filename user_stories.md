@@ -24,25 +24,43 @@
 - US-14: As a user, I want application data to persist between sessions.
 - US-15: As an application owner, I want data stored securely within a relational database.
 
+---
+
 ## Product Tracking
-- US-16: As a user, I want to mark my favorite items so that I can keep track of them.
-- US-17: As a user, I want to be notified of price changes to favorited items so that I can plan my budget.
+- US-16: As a buyer, I want to mark my favorite items so that I can keep track of them.
+- US-17: As a buyer, I want to be notified of price changes to favorited items so that I can plan my budget.
 
 ## Browsing
-- US-E01 As a user, I want to browse products so that I can see all of my choices at leisure.
-- US-E02 As a user, I want to filter products by category so that I can narrow down my choices.
-- US-E02 As a users, I want to view the detail page of any product so that I can learn more about that product.
+- US-E01 As a buyer, I want to browse products so that I can see all of my choices at leisure.
+- US-E02 As a buyer, I want to filter products by category so that I can narrow down my choices.
+- US-E03 As a buyer, I want to view the detail page of any product so that I can learn more about that product.
 
 ## Buying
-- US-E03 As a user, I want to add/remove/update items in my cart so that I can refine the contents of my checkout.
-- US-E08 As a user, I want to add a payment method so that I can purchase the items in my cart successfully.
-- US-E10 As a user, I want to initiate a trade with another user so that we can exchange goods.
+- US-E04 As a buyer, I want to add/remove/update items in my cart so that I can refine the contents of my checkout.
+- US-E05 As a buyer, I want to add a payment method so that I can purchase the items in my cart successfully.
+- US-E06 As a buyer, I want to initiate a trade with another buyer so that we can exchange goods.
+- US-E20: As a buyer, I want to review my cart's subtotal and total before checkout so that I understand the cost of my purchase.
+- US-E23: As a buyer, I want to see whether an item is in stock before adding it to my cart so that I don't attempt to purchase unavailable products.
 
 ## Rating & Reviewing
-- US-E09 As a user, I want to create/modify/delete ratings and reviews of sellers so that I can share my feedback.
+- US-E07 As a buyer, I want to create/modify/delete ratings and reviews of sellers so that I can share my feedback.
 
 ## Selling
-- US-E04 As a merchant, I want orders placed during checkout to decrement stock of items sold so that I can more easily manage my inventory.
-- US-E05 As a user, I want to view my order history so that I can order it again or simply audit my purchases.
-- US-E06 As a merchant, I want to create/edit/delete products & categories so that I can better organize and merchandise my offerings. 
-- US-E07 As a merchant, I want to view all orders placed so that I can understand sales trends.
+- US-E08 As a merchant, I want orders placed during checkout to decrement stock of items sold so that I can more easily manage my inventory.
+- US-E09 As a buyer, I want to view my order history so that I can order it again or simply audit my purchases.
+- US-E10 As a merchant, I want to create/edit/delete products & categories so that I can better organize and merchandise my offerings. 
+- US-E11 As a merchant, I want to view all orders placed so that I can understand sales trends.
+- US-E16: As a seller, I want to upload photographs of my products so that potential buyers can evaluate their condition.
+- US-E17: As a seller, I want to specify a product's platform, publisher, release year, and condition so that buyers have accurate information.
+
+## Search
+- US-E12: As a buyer, I want to search for products by title or keyword so that I can quickly find specific games or hardware.
+- US-E13: As a buyer, I want to filter products by gaming platform (NES, SNES, Sega Genesis, PlayStation, etc.) so that I can find items compatible with my collection.
+- US-E14: As a buyer, I want to filter products by condition (new, like new, good, acceptable, etc.) so that I can find items meeting my quality expectations.
+- US-E15: As a buyer, I want to sort products by price, release date, or popularity so that I can browse according to my preferences.
+- US-E16: As a buyer, I want to distinguish between complete-in-box, cartridge/disc-only, and loose items so that I understand exactly what I'm purchasing.
+
+## Order Management
+- US-E24: As a buyer, I want to view the current status of my orders so that I know whether they are pending, shipped, delivered, or canceled.
+- US-E25: As a seller, I want to update an order's fulfillment status so that buyers can track the progress of their purchases.
+- US-E26: As a buyer, I want to cancel an order before it has shipped so that I can correct an unwanted purchase.
