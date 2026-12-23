@@ -1,0 +1,2318 @@
+openapi: 3.1.0
+info:
+  title: RetroVault API
+  description: An API for fetching information related to postings, reviews and products on RetroVault
+  version: 0.1.0
+
+servers:
+  - url: http://localhost:8000/api
+    description: Sandbox/dev server
+
+paths:
+  /login:
+    post:
+      tags:
+        - Auth
+      summary: Log in
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  $ref: '#/components/schemas/Email'
+                password:
+                  type: string
+                  format: password
+      responses:
+        '200':
+          description: Success
+          headers:
+            Set-Cookie:
+              description: session-id cookie (HttpOnly, Secure, SameSite=Lax)
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - user
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          description: Too many attempts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /register:
+    post:
+      tags:
+        - Auth
+      summary: Create an account and log in
+      operationId: register
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - displayname
+                - password
+              properties:
+                email:
+                  $ref: '#/components/schemas/Email'
+                displayname:
+                  $ref: '#/components/schemas/DisplayName'
+                password:
+                  $ref: '#/components/schemas/Password'
+      responses:
+        '201':
+          description: Created
+          headers:
+            Set-Cookie:
+              description: session-id cookie (HttpOnly, Secure, SameSite=Lax)
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /logout:
+    post:
+      tags:
+        - Auth
+      summary: End the session and clear the cookie
+      operationId: logout
+      security:
+        - cookieAuth: []
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /listings:
+    get:
+      tags:
+        - Listings
+      summary: Active listings
+      operationId: getListings
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CategoryFilter'
+        - $ref: '#/components/parameters/MinPrice'
+        - $ref: '#/components/parameters/MaxPrice'
+        - $ref: '#/components/parameters/ConditionFilter'
+        - $ref: '#/components/parameters/SaleTypeFilter'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          $ref: '#/components/responses/ListingPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags:
+        - Listings
+      summary: 'Create a listing. For auctions: price is the starting bid, stock is 1, auctionEndsAt is
+        required'
+      operationId: createListing
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/ListingFields'
+                - type: object
+                  required:
+                    - productId
+                    - title
+                    - description
+                    - condition
+                    - saleType
+                    - price
+                    - stock
+                    - imageUrl
+                  properties:
+                    saleType:
+                      $ref: '#/components/schemas/SaleType'
+                    auctionEndsAt:
+                      type: string
+                      format: date-time
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Listing'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /listings/{listingId}:
+    get:
+      tags:
+        - Listings
+      summary: View a listing. For auctions, price is the current bid
+      operationId: getListing
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ListingId'
+      responses:
+        '200':
+          $ref: '#/components/responses/Listing'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      tags:
+        - Listings
+      summary: Update own listing. Price changes create alerts. Not allowed once an auction has bids
+      operationId: updateListing
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ListingId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/ListingFields'
+                - type: object
+                  minProperties: 1
+      responses:
+        '200':
+          $ref: '#/components/responses/Listing'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags:
+        - Listings
+      summary: Remove own listing, kept for order history. Not allowed once an auction has bids
+      operationId: deleteListing
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ListingId'
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /listings/{listingId}/bids:
+    get:
+      tags:
+        - Listings
+      summary: Bid history, highest first
+      operationId: getBids
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ListingId'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - bids
+                properties:
+                  bids:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Bid'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags:
+        - Listings
+      summary: Bid above the current price, not on your own listing
+      operationId: placeBid
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ListingId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - amount
+              properties:
+                amount:
+                  $ref: '#/components/schemas/Money'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bid'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /favorites:
+    get:
+      tags:
+        - Favorites
+      summary: List the user's favorites
+      operationId: getFavorites
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - favorites
+                properties:
+                  favorites:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - listingId
+                        - title
+                        - currentPrice
+                        - priceAlert
+                      properties:
+                        listingId:
+                          $ref: '#/components/schemas/Id'
+                        title:
+                          type: string
+                        currentPrice:
+                          $ref: '#/components/schemas/Money'
+                        priceAlert:
+                          type: boolean
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags:
+        - Favorites
+      summary: Add a listing to favorites
+      operationId: addFavorite
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - listingId
+              properties:
+                listingId:
+                  $ref: '#/components/schemas/Id'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FavoriteStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /favorites/{listingId}:
+    delete:
+      tags:
+        - Favorites
+      summary: Remove a favorite
+      operationId: removeFavorite
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ListingId'
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /favorites/{listingId}/alert-preferences:
+    patch:
+      tags:
+        - Favorites
+      summary: Toggle price change notifications
+      operationId: setAlertPreference
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ListingId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - priceAlert
+              properties:
+                priceAlert:
+                  type: boolean
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FavoriteStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /notifications/price-alerts:
+    get:
+      tags:
+        - Favorites
+      summary: Unread price change notifications
+      operationId: getPriceAlerts
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - alerts
+                properties:
+                  alerts:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - alertId
+                        - listingId
+                        - oldPrice
+                        - newPrice
+                        - read
+                        - createdAt
+                      properties:
+                        alertId:
+                          $ref: '#/components/schemas/Id'
+                        listingId:
+                          $ref: '#/components/schemas/Id'
+                        oldPrice:
+                          $ref: '#/components/schemas/Money'
+                        newPrice:
+                          $ref: '#/components/schemas/Money'
+                        read:
+                          type: boolean
+                        createdAt:
+                          type: string
+                          format: date-time
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /notifications/price-alerts/{alertId}/read:
+    patch:
+      tags:
+        - Favorites
+      summary: Mark a notification as read
+      operationId: markAlertRead
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: alertId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - alertId
+                  - read
+                properties:
+                  alertId:
+                    $ref: '#/components/schemas/Id'
+                  read:
+                    type: boolean
+                    const: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /cart:
+    get:
+      tags:
+        - Cart
+      summary: Items in the cart
+      operationId: getCart
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/Cart'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /cart/items:
+    post:
+      tags:
+        - Cart
+      summary: Add a fixed-price listing to the cart
+      operationId: addCartItem
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - listingId
+                - quantity
+              properties:
+                listingId:
+                  $ref: '#/components/schemas/Id'
+                quantity:
+                  $ref: '#/components/schemas/Quantity'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /cart/items/{itemId}:
+    patch:
+      tags:
+        - Cart
+      summary: Update quantity
+      operationId: updateCartItem
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - quantity
+              properties:
+                quantity:
+                  $ref: '#/components/schemas/Quantity'
+      responses:
+        '200':
+          $ref: '#/components/responses/Cart'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags:
+        - Cart
+      summary: Remove an item
+      operationId: removeCartItem
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /place-order:
+    post:
+      tags:
+        - Orders
+      summary: 'Place an order: decrement stock and empty the cart. Fails if stock is insufficient'
+      operationId: placeOrder
+      security:
+        - cookieAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/Checkout'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderReceipt'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentDeclined'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /orders:
+    get:
+      tags:
+        - Orders
+      summary: Your orders (buyer) or orders for your items (seller)
+      operationId: getOrders
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum:
+              - buyer
+              - seller
+            default: buyer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - orders
+                properties:
+                  orders:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OrderSummary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /orders/{orderId}:
+    get:
+      tags:
+        - Orders
+      summary: View an order. Sellers see only their own items
+      operationId: getOrder
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/OrderSummary'
+                  - type: object
+                    required:
+                      - items
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                            - listingId
+                            - title
+                            - quantity
+                            - price
+                          properties:
+                            listingId:
+                              $ref: '#/components/schemas/Id'
+                            title:
+                              type: string
+                            quantity:
+                              $ref: '#/components/schemas/Quantity'
+                            price:
+                              $ref: '#/components/schemas/Money'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /orders/{orderId}/pay:
+    post:
+      tags:
+        - Orders
+      summary: Auction winner pays for a pending order
+      operationId: payOrder
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      requestBody:
+        $ref: '#/components/requestBodies/Checkout'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderReceipt'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentDeclined'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /trades:
+    get:
+      tags:
+        - Trades
+      summary: List trades
+      operationId: getTrades
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/TradeStatus'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - trades
+                properties:
+                  trades:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TradeSummary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags:
+        - Trades
+      summary: Create a trade offer; initiator is the logged-in user
+      operationId: createTrade
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/TradeFields'
+                - type: object
+                  required:
+                    - offerProductId
+                    - requestedProductId
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - tradeId
+                properties:
+                  tradeId:
+                    $ref: '#/components/schemas/Id'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /trades/{tradeId}:
+    get:
+      tags:
+        - Trades
+      summary: Get a trade
+      operationId: getTrade
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TradeId'
+      responses:
+        '200':
+          $ref: '#/components/responses/Trade'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      tags:
+        - Trades
+      summary: Update your pending trade
+      operationId: updateTrade
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TradeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/TradeFields'
+                - type: object
+                  minProperties: 1
+      responses:
+        '200':
+          $ref: '#/components/responses/Trade'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags:
+        - Trades
+      summary: Delete your pending trade
+      operationId: deleteTrade
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TradeId'
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /trades/{tradeId}/accept:
+    patch:
+      tags:
+        - Trades
+      summary: Accept another user's pending trade; you become the recipient
+      operationId: acceptTrade
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TradeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  const: ACCEPT
+      responses:
+        '200':
+          $ref: '#/components/responses/Trade'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /sellers/{sellerId}/reviews:
+    get:
+      tags:
+        - Reviews
+      summary: Reviews of a seller
+      operationId: getSellerReviews
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/SellerId'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - sellerId
+                  - reviews
+                  - averageRating
+                properties:
+                  sellerId:
+                    $ref: '#/components/schemas/Id'
+                  reviews:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Review'
+                  averageRating:
+                    type:
+                      - number
+                      - 'null'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags:
+        - Reviews
+      summary: Review a seller you have bought from or traded with, once per seller
+      operationId: createReview
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/SellerId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/ReviewFields'
+                - type: object
+                  required:
+                    - rating
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /sellers/{sellerId}/listings:
+    get:
+      tags:
+        - Reviews
+      summary: All listings of a seller
+      operationId: getSellerListings
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/SellerId'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - sellerId
+                  - listings
+                properties:
+                  sellerId:
+                    $ref: '#/components/schemas/Id'
+                  listings:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ListingSummary'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /reviews:
+    get:
+      tags:
+        - Reviews
+      summary: Reviews you wrote
+      operationId: getMyReviews
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - reviews
+                properties:
+                  reviews:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Review'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /reviews/{reviewId}:
+    patch:
+      tags:
+        - Reviews
+      summary: Edit your review
+      operationId: updateReview
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ReviewId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/ReviewFields'
+                - type: object
+                  minProperties: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags:
+        - Reviews
+      summary: Delete your review
+      operationId: deleteReview
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ReviewId'
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /search:
+    get:
+      tags:
+        - Search and users
+      summary: Search listings
+      operationId: search
+      security: []
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+        - $ref: '#/components/parameters/CategoryFilter'
+        - $ref: '#/components/parameters/MinPrice'
+        - $ref: '#/components/parameters/MaxPrice'
+        - $ref: '#/components/parameters/ConditionFilter'
+        - $ref: '#/components/parameters/SaleTypeFilter'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          $ref: '#/components/responses/ListingPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /user/{userId}:
+    get:
+      tags:
+        - Search and users
+      summary: Another user's public profile
+      operationId: getPublicProfile
+      security: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                  - displayname
+                  - averageRating
+                  - reviewCount
+                properties:
+                  id:
+                    $ref: '#/components/schemas/Id'
+                  displayname:
+                    $ref: '#/components/schemas/DisplayName'
+                  averageRating:
+                    type:
+                      - number
+                      - 'null'
+                  reviewCount:
+                    type: integer
+                    minimum: 0
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /user:
+    get:
+      tags:
+        - Search and users
+      summary: Your profile; also restores login after a refresh
+      operationId: getMyProfile
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/User'
+                  - type: object
+                    required:
+                      - reviews
+                    properties:
+                      reviews:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/ReviewSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      tags:
+        - Search and users
+      summary: Update your profile
+      operationId: updateMyProfile
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  $ref: '#/components/schemas/Email'
+                displayname:
+                  $ref: '#/components/schemas/DisplayName'
+                password:
+                  $ref: '#/components/schemas/Password'
+              minProperties: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /products:
+    get:
+      tags:
+        - Catalog
+      summary: All product types
+      operationId: getProducts
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CategoryFilter'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - products
+                properties:
+                  products:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ProductSummary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags:
+        - Catalog
+      summary: 'Admin only: create a product'
+      operationId: createProduct
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/ProductFields'
+                - type: object
+                  required:
+                    - name
+                    - platform
+                    - categoryId
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /products/{productId}:
+    get:
+      tags:
+        - Catalog
+      summary: Product information and recent sale prices
+      operationId: getProduct
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Product'
+                  - type: object
+                    required:
+                      - recentSales
+                    properties:
+                      recentSales:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                            - price
+                            - soldAt
+                          properties:
+                            price:
+                              $ref: '#/components/schemas/Money'
+                            soldAt:
+                              type: string
+                              format: date-time
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      tags:
+        - Catalog
+      summary: 'Admin only: edit a product'
+      operationId: updateProduct
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/ProductFields'
+                - type: object
+                  minProperties: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags:
+        - Catalog
+      summary: 'Admin only: delete a product with no listings'
+      operationId: deleteProduct
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /products/{productId}/listings:
+    get:
+      tags:
+        - Catalog
+      summary: Listings of a product
+      operationId: getProductListings
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          $ref: '#/components/responses/ListingPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /categories:
+    get:
+      tags:
+        - Catalog
+      summary: List categories
+      operationId: getCategories
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - categories
+                properties:
+                  categories:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Category'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags:
+        - Catalog
+      summary: 'Admin only: create a category'
+      operationId: createCategory
+      security:
+        - cookieAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/CategoryInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /categories/{categoryId}:
+    patch:
+      tags:
+        - Catalog
+      summary: 'Admin only: rename a category'
+      operationId: updateCategory
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CategoryId'
+      requestBody:
+        $ref: '#/components/requestBodies/CategoryInput'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags:
+        - Catalog
+      summary: 'Admin only: delete a category with no products'
+      operationId: deleteCategory
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CategoryId'
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /reports/{listingId}:
+    post:
+      tags:
+        - Reports
+      summary: Report a listing
+      operationId: reportListing
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ListingId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  maxLength: 500
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - listingId
+                properties:
+                  listingId:
+                    $ref: '#/components/schemas/Id'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags:
+        - Reports
+      summary: Remove your report
+      operationId: removeReport
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ListingId'
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /reports:
+    get:
+      tags:
+        - Reports
+      summary: 'Admin only: reported listings'
+      operationId: getReports
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - listings
+                properties:
+                  listings:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: '#/components/schemas/ListingSummary'
+                        - type: object
+                          required:
+                            - reportCount
+                          properties:
+                            reportCount:
+                              type: integer
+                              minimum: 1
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /reports/{listingId}/remove-listing:
+    delete:
+      tags:
+        - Reports
+      summary: 'Admin only: remove a listing after review'
+      operationId: removeReportedListing
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ListingId'
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /health:
+    get:
+      tags:
+        - Operations
+      summary: Health check
+      operationId: health
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                properties:
+                  status:
+                    type: string
+                    const: ok
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: session-id
+  parameters:
+    ListingId:
+      name: listingId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+    ItemId:
+      name: itemId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+    TradeId:
+      name: tradeId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+    SellerId:
+      name: sellerId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+    ReviewId:
+      name: reviewId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+    ProductId:
+      name: productId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+    CategoryId:
+      name: categoryId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    CategoryFilter:
+      name: category
+      in: query
+      schema:
+        $ref: '#/components/schemas/Id'
+    MinPrice:
+      name: minPrice
+      in: query
+      schema:
+        $ref: '#/components/schemas/Money'
+    MaxPrice:
+      name: maxPrice
+      in: query
+      schema:
+        $ref: '#/components/schemas/Money'
+    ConditionFilter:
+      name: condition
+      in: query
+      schema:
+        $ref: '#/components/schemas/Condition'
+    SaleTypeFilter:
+      name: saleType
+      in: query
+      schema:
+        $ref: '#/components/schemas/SaleType'
+  requestBodies:
+    Checkout:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - payment
+            properties:
+              payment:
+                type: object
+                required:
+                  - cardNum
+                  - expDate
+                  - securityNum
+                properties:
+                  cardNum:
+                    type: string
+                    pattern: ^[0-9]{13,19}$
+                    writeOnly: true
+                  expDate:
+                    type: string
+                    pattern: ^(0[1-9]|1[0-2])/[0-9]{2}$
+                    description: MM/YY
+                    writeOnly: true
+                  securityNum:
+                    type: string
+                    pattern: ^[0-9]{3,4}$
+                    writeOnly: true
+                description: Test card data only. Never store or log.
+              shippingAddress:
+                type: object
+                required:
+                  - name
+                  - line1
+                  - city
+                  - postalCode
+                  - country
+                properties:
+                  name:
+                    type: string
+                  line1:
+                    type: string
+                  city:
+                    type: string
+                  state:
+                    type: string
+                  postalCode:
+                    type: string
+                  country:
+                    type: string
+    CategoryInput:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CategoryInput'
+  responses:
+    BadRequest:
+      description: Validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Not logged in or bad credentials
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    PaymentDeclined:
+      description: Payment declined
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Not allowed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: Conflicts with current state
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ServerError:
+      description: Server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Listing:
+      description: Success
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Listing'
+    Cart:
+      description: Success
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Cart'
+    Trade:
+      description: Success
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/TradeSummary'
+              - type: object
+                properties:
+                  message:
+                    type: string
+    ListingPage:
+      description: Success
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - listings
+              - page
+              - total
+            properties:
+              listings:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ListingSummary'
+              page:
+                type: integer
+                minimum: 1
+              total:
+                type: integer
+                minimum: 0
+  schemas:
+    Id:
+      type: integer
+      minimum: 1
+    Money:
+      type: number
+      minimum: 0
+      multipleOf: 0.01
+      description: USD
+    Email:
+      type: string
+      format: email
+      maxLength: 254
+    DisplayName:
+      type: string
+      minLength: 1
+      maxLength: 50
+    Password:
+      type: string
+      format: password
+      minLength: 8
+      maxLength: 128
+    Quantity:
+      type: integer
+      minimum: 1
+    Condition:
+      type: string
+      enum:
+        - new
+        - like_new
+        - good
+        - fair
+        - for_parts
+    SaleType:
+      type: string
+      enum:
+        - fixed
+        - auction
+    TradeStatus:
+      type: string
+      enum:
+        - pending
+        - accepted
+        - cancelled
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            fields:
+              type: array
+              items:
+                type: object
+                required:
+                  - field
+                  - message
+                properties:
+                  field:
+                    type: string
+                  message:
+                    type: string
+    User:
+      type: object
+      required:
+        - id
+        - email
+        - displayname
+        - role
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        email:
+          $ref: '#/components/schemas/Email'
+        displayname:
+          $ref: '#/components/schemas/DisplayName'
+        role:
+          type: string
+          enum:
+            - user
+            - admin
+    ReviewSummary:
+      type: object
+      required:
+        - reviewId
+        - rating
+      properties:
+        reviewId:
+          $ref: '#/components/schemas/Id'
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+    ListingSummary:
+      type: object
+      required:
+        - listingId
+        - productId
+        - sellerId
+        - title
+        - category
+        - condition
+        - saleType
+        - price
+        - status
+      properties:
+        listingId:
+          $ref: '#/components/schemas/Id'
+        productId:
+          $ref: '#/components/schemas/Id'
+        sellerId:
+          $ref: '#/components/schemas/Id'
+        title:
+          type: string
+        category:
+          type: string
+        condition:
+          $ref: '#/components/schemas/Condition'
+        saleType:
+          $ref: '#/components/schemas/SaleType'
+        price:
+          $ref: '#/components/schemas/Money'
+        status:
+          type: string
+          enum:
+            - active
+            - sold
+            - removed
+        imageUrl:
+          type: string
+          format: uri
+    Listing:
+      allOf:
+        - $ref: '#/components/schemas/ListingSummary'
+        - type: object
+          required:
+            - description
+            - stock
+          properties:
+            description:
+              type: string
+            stock:
+              type: integer
+              minimum: 0
+            auctionEndsAt:
+              type:
+                - string
+                - 'null'
+              format: date-time
+    ListingFields:
+      type: object
+      properties:
+        productId:
+          $ref: '#/components/schemas/Id'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+        condition:
+          $ref: '#/components/schemas/Condition'
+        price:
+          $ref: '#/components/schemas/Money'
+        stock:
+          type: integer
+          minimum: 0
+        imageUrl:
+          type: string
+          format: uri
+    Bid:
+      type: object
+      required:
+        - bidId
+        - listingId
+        - bidderId
+        - amount
+        - createdAt
+      properties:
+        bidId:
+          $ref: '#/components/schemas/Id'
+        listingId:
+          $ref: '#/components/schemas/Id'
+        bidderId:
+          $ref: '#/components/schemas/Id'
+        amount:
+          $ref: '#/components/schemas/Money'
+        createdAt:
+          type: string
+          format: date-time
+    FavoriteStatus:
+      type: object
+      required:
+        - listingId
+        - priceAlert
+      properties:
+        listingId:
+          $ref: '#/components/schemas/Id'
+        priceAlert:
+          type: boolean
+    Cart:
+      type: object
+      required:
+        - cartId
+        - items
+      properties:
+        cartId:
+          $ref: '#/components/schemas/Id'
+        items:
+          type: array
+          items:
+            type: object
+            required:
+              - itemId
+              - listingId
+              - title
+              - price
+              - quantity
+            properties:
+              itemId:
+                $ref: '#/components/schemas/Id'
+              listingId:
+                $ref: '#/components/schemas/Id'
+              title:
+                type: string
+              price:
+                $ref: '#/components/schemas/Money'
+              quantity:
+                $ref: '#/components/schemas/Quantity'
+    OrderReceipt:
+      type: object
+      required:
+        - orderId
+        - status
+        - total
+      properties:
+        orderId:
+          $ref: '#/components/schemas/Id'
+        status:
+          type: string
+          enum:
+            - pending_payment
+            - paid
+        total:
+          $ref: '#/components/schemas/Money'
+    OrderSummary:
+      allOf:
+        - $ref: '#/components/schemas/OrderReceipt'
+        - type: object
+          required:
+            - createdAt
+          properties:
+            createdAt:
+              type: string
+              format: date-time
+    TradeSummary:
+      type: object
+      required:
+        - tradeId
+        - initiatorId
+        - offerProductId
+        - requestedProductId
+        - status
+      properties:
+        tradeId:
+          $ref: '#/components/schemas/Id'
+        initiatorId:
+          $ref: '#/components/schemas/Id'
+        recipientId:
+          type:
+            - integer
+            - 'null'
+        offerProductId:
+          $ref: '#/components/schemas/Id'
+        requestedProductId:
+          $ref: '#/components/schemas/Id'
+        status:
+          $ref: '#/components/schemas/TradeStatus'
+    TradeFields:
+      type: object
+      properties:
+        offerProductId:
+          $ref: '#/components/schemas/Id'
+        requestedProductId:
+          $ref: '#/components/schemas/Id'
+        message:
+          type: string
+          maxLength: 500
+    Review:
+      allOf:
+        - $ref: '#/components/schemas/ReviewSummary'
+        - type: object
+          required:
+            - authorId
+          properties:
+            authorId:
+              $ref: '#/components/schemas/Id'
+    ReviewFields:
+      type: object
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+          maxLength: 2000
+    ProductSummary:
+      type: object
+      required:
+        - productId
+        - name
+        - platform
+      properties:
+        productId:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+        platform:
+          type: string
+    Product:
+      allOf:
+        - $ref: '#/components/schemas/ProductSummary'
+        - type: object
+          required:
+            - categoryId
+          properties:
+            company:
+              type: string
+            categoryId:
+              $ref: '#/components/schemas/Id'
+    ProductFields:
+      type: object
+      properties:
+        name:
+          type: string
+        platform:
+          type: string
+        company:
+          type: string
+        categoryId:
+          $ref: '#/components/schemas/Id'
+    CategoryInput:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+    Category:
+      allOf:
+        - type: object
+          required:
+            - categoryId
+          properties:
+            categoryId:
+              $ref: '#/components/schemas/Id'
+        - $ref: '#/components/schemas/CategoryInput'
+
