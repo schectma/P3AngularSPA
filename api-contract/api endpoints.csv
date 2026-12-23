@@ -1,0 +1,54 @@
+Method,Endpoint,Description,Request Body,Response Body
+POST,/login,"log in, set HttpOnly session cookie","{username, password}","{sessionId, user:{id, username, firstname, lastname}}"
+POST,/register,create an account,"{firstname, lastname, username, password}","{id, username, firstname, lastname} + Cookie: session-id"
+POST,/logout,"End session, clear cookie",,204 no content
+,,,,
+GET,/listings,"active listing with filters by category, minPrice, maxPrice, condition",,"{listings:[{listingId, productId, sellerId, title, category, condition, price, status, imageUrl}], page, total}"
+GET,/listings/{listingId},view specific listing,,"{listingId, productId, sellerId, title, description, condition, price, stock, status, imageUrl}"
+POST,/listings,"creating listing, listing will include productId","{productId, title, description, condition, price, stock, imageUrl}",
+PATCH,/listings/{listingId},updating listing,"{productId, title, description, condition, price, stock, imageUrl}",
+,,,,
+GET,/favorites,list of user's favorites,,"{favorites:[{listingId, title, currentPrice, priceAlert},...]}"
+POST,/favorites,add {listingId} to httpbody,{listingId},
+DELETE,/favorites/{listingId},delete listing from favorite,,
+GET,/notifications/price-alerts,shows unread price change notifications,,"{alerts:[{alertId, listingId, oldPrice, newPrice, read, createdAt}]}"
+PATCH,/notifications/price-alerts/{alertId}/read,marks notification as read,"{alertId, read:true}",
+PATCH,/favorites/{listingId}/alert-perferences,toggle price change notification,{priceAlert:true/false},
+,,,,
+GET,/cart,get all items currently in cart,,"{cartId, items:[itemId, listingId, title, price, quantity]}"
+POST,/cart/items,add item to cart ,"{listingId, quantity}",
+PATCH,/cart/items/{itemId},for updating quantity of the item,{quantity},
+DELETE,/cart/items/{itemId},deleting item from cart,,
+GET,/payment-methods,gets list of payment methods(not neccessary if we only do 1 method),,
+POST,/payment-methods,selecting a payment method and putting in payment method information(also not neccessary if we are doing 1 method),,
+POST,/place-order,placing order,"{payment:{cardNum, expDate, securityNum}}","{orderId, status, total}"
+GET,/orders,get a list of all your orders,"{orders:[{orderId, status, total, createdAt},...]}",
+GET,/orders/{orderId},viewing a specific order,"{orderId, status, total, items:[listingId, title, quantity, price],...}",
+,,,,
+GET,/trades,list of trades ,,"{trades:[{tradeId, initiatorId, recipientId?, offerProductId, requestedProductId, status}]}"
+POST,/trades,creating a trade listing,"{initiatortId, offerProductId, requestedProductId, message}",{tradeId}
+GET,/trades/{tradeId},Get specific trade,"{initiatorId, recipientId?, offerProductId, requestedProductId, status, message}",
+PATCH,/trades/{tradeId},Updating your trade,"{initiatortId, offerProductId, requestedProductId, message}",
+DELETE,/trades/{tradeId},Deleting your trade,,
+PATCH,/trades/{tradeId}/accept,Accepting a trade,{status: ACCEPT},
+,,,,
+GET,/sellers/{sellerId}/reviews,list seller reviews,,"{sellerId, reviews:[{reviewId, authorId, rating, comment},...], averageRating}"
+POST,/sellers/{sellerId}/reviews,"create a review for seller {rating, comment}","{rating, comment}",
+GET,/sellers/{sellerId}/listings,list all seller listings,,"{sellerId, listings:[{listingId, productId, sellerId, title, category, condition, price, status, imageUrl},...]}"
+PATCH,/reviews/{reviewId},editing your own review,"{rating, comment}",
+DELETE,/reviews/{reviewId},deleting your own review,,
+GET,/reviews,viewing all your reviews,,"{reviews:[{reviewId, authorId, rating, comment},...]}"
+,,,,
+GET,/search,searching for specific item - can add filter,,
+GET,/user/{userId},other user profile (for),,
+GET,/user,your profile,,"{id, username, firstname, lastname, reviews:[{reviewId, rating, comment},...]}"
+PATCH,/user,updating your profile,,
+,,,,
+GET,/products,"listing of all types of products we have(gameboy, ds, ps1, ps2, etc)",,"{products:[{productId, name, platform}]}"
+GET,/products/{productId},"information for a particular product (name, company, recent sale prices)",,
+GET,/products/{productId}/listing,listings of a specific product,,"{listings:[{listingId, productId, sellerId, title, category, condition, price, status, imageUrl}], page, total}"
+,,,,
+POST,/reports/{listingId},reporting a listing ,,
+DELETE,/reports/{listingId},remove your reporting,,
+GET,/reports,get listing of all reported listings for admin to review,,"{listings[{listingId, productId, sellerId, title, category, condition, price, status, imageUrl, reportCount}]}"
+DELETE,/reports/{listingId}/remove-listing,admin removing listing after reviewing,,
