@@ -23,6 +23,7 @@ erDiagram
         decimal price
         int stock_quantity
         string condition
+        string image_url
         boolean active
     }
 
