@@ -2,6 +2,8 @@ package com.p3ngSPA.backend.models;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -26,8 +28,9 @@ public class Listing {
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
-    @Column(name = "seller_id", nullable = false)
-    private Long sellerId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "seller_id", nullable = false)
+    private User seller;
 
     @Column(name = "name", nullable = false, length = 100)
     private String name;
@@ -44,6 +47,7 @@ public class Listing {
     @Column(name = "image_url", length = 500)
     private String imageUrl;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "Condition", length = 50)
     private ConditionEnum condition;
 
