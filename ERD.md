@@ -10,6 +10,7 @@ erDiagram
 
     PRODUCT {
         bigint id PK
+        bigint category_id FK
         string name
     }
 
@@ -17,11 +18,11 @@ erDiagram
         bigint id PK
         bigint product_id FK
         bigint seller_id FK
-        bigint category_id FK
         string name
         string description
         decimal price
         int stock_quantity
+        string condition
         boolean active
     }
 
@@ -117,7 +118,7 @@ erDiagram
     }
 
     USER ||--o{ LISTING : sells
-    CATEGORY ||--o{ LISTING : categorizes
+    CATEGORY ||--o{ PRODUCT : categorizes
     PRODUCT ||--o{ LISTING : listed_as
 
     USER ||--o{ FAVORITE : saves
