@@ -9,6 +9,7 @@ on:
 
 jobs:
   test:
+  name: Frontend Build and Tests
     runs-on: ubuntu-latest
 
     defaults:
