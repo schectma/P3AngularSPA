@@ -13,6 +13,7 @@ import com.p3ngSPA.backend.models.Listing;
 public interface ListingRepository extends JpaRepository<Listing, Long> {
 
     Page<Listing> findByProductIdAndActiveTrue(Long productId, Pageable pageable);
+    Page<Listing> findBySellerIdAndActiveTrue(Long sellerId, Pageable pageable);
     Page<Listing> findByPriceBetweenAndActiveTrue(BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable);
     Page<Listing> findByProductCategoryIdAndActiveTrue(Long categoryId, Pageable pageable);
     @Query(
