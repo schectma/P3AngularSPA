@@ -1,0 +1,65 @@
+Method,Endpoint,Description,Request Body,Response Body
+POST,/login,"log in, set HttpOnly session cookie","{email, password}","{user:{id, email, displayname, role}} + Cookie: session-id"
+POST,/register,"create an account, set HttpOnly session cookie","{email, displayname, password}","{id, email, displayname, role} + Cookie: session-id"
+POST,/logout,"End session, clear cookie",,204 no content
+,,,,
+GET,/listings,"[Public] active listings. Query: category, minPrice, maxPrice, condition, saleType, page, limit",,"{listings:[{listingId, productId, sellerId, title, category, condition, saleType, price, status, imageUrl}], page, total}"
+GET,/listings/{listingId},"[Public] view specific listing. For auctions, price = current bid",,"{listingId, productId, sellerId, title, description, category, condition, saleType, price, stock, status, imageUrl, auctionEndsAt}"
+POST,/listings,"creating listing, listing will include productId. For auctions: price = starting bid, stock = 1","{productId, title, description, condition, saleType, price, stock, imageUrl, auctionEndsAt?}","{listingId, productId, sellerId, title, description, category, condition, saleType, price, stock, status, imageUrl, auctionEndsAt}"
+PATCH,/listings/{listingId},updating own listing (any subset of fields). Price changes create alerts. Not allowed once an auction has bids,"{productId?, title?, description?, condition?, price?, stock?, imageUrl?}","{listingId, productId, sellerId, title, description, category, condition, saleType, price, stock, status, imageUrl, auctionEndsAt}"
+DELETE,/listings/{listingId},remove own listing (kept for order history). Not allowed once an auction has bids,,204 no content
+GET,/listings/{listingId}/bids,"[Public] bid history for an auction, highest first",,"{bids:[{bidId, listingId, bidderId, amount, createdAt}]}"
+POST,/listings/{listingId}/bids,place a bid above the current price; not on your own listing,{amount},"{bidId, listingId, bidderId, amount, createdAt}"
+,,,,
+GET,/favorites,list of user's favorites,,"{favorites:[{listingId, title, currentPrice, priceAlert}]}"
+POST,/favorites,add a listing to favorites,{listingId},"{listingId, priceAlert}"
+DELETE,/favorites/{listingId},delete listing from favorite,,204 no content
+GET,/notifications/price-alerts,shows unread price change notifications,,"{alerts:[{alertId, listingId, oldPrice, newPrice, read, createdAt}]}"
+PATCH,/notifications/price-alerts/{alertId}/read,marks notification as read,,"{alertId, read:true}"
+PATCH,/favorites/{listingId}/alert-preferences,toggle price change notification,{priceAlert:true/false},"{listingId, priceAlert}"
+,,,,
+GET,/cart,get all items currently in cart,,"{cartId, items:[{itemId, listingId, title, price, quantity}]}"
+POST,/cart/items,add item to cart (fixed-price listings only),"{listingId, quantity}","{cartId, items:[{itemId, listingId, title, price, quantity}]}"
+PATCH,/cart/items/{itemId},for updating quantity of the item,{quantity},"{cartId, items:[{itemId, listingId, title, price, quantity}]}"
+DELETE,/cart/items/{itemId},deleting item from cart,,204 no content
+POST,/place-order,"placing order: decrement stock and empty cart. Fails if stock is insufficient. Test card data only, never stored or logged","{payment:{cardNum, expDate, securityNum}, shippingAddress?}","{orderId, status, total}"
+GET,/orders,"your orders (role=buyer, default) or orders for your items (role=seller). Query: role",,"{orders:[{orderId, status, total, createdAt}]}"
+GET,/orders/{orderId},viewing a specific order. Sellers see only their own items,,"{orderId, status, total, createdAt, items:[{listingId, title, quantity, price}]}"
+POST,/orders/{orderId}/pay,auction winner pays for a pending order,"{payment:{cardNum, expDate, securityNum}, shippingAddress?}","{orderId, status, total}"
+,,,,
+GET,/trades,list of trades. Query: status,,"{trades:[{tradeId, initiatorId, recipientId?, offerProductId, requestedProductId, status}]}"
+POST,/trades,creating a trade listing (initiator = logged-in user),"{offerProductId, requestedProductId, message}",{tradeId}
+GET,/trades/{tradeId},Get specific trade,,"{tradeId, initiatorId, recipientId?, offerProductId, requestedProductId, status, message}"
+PATCH,/trades/{tradeId},Updating your pending trade,"{offerProductId?, requestedProductId?, message?}","{tradeId, initiatorId, recipientId?, offerProductId, requestedProductId, status, message}"
+DELETE,/trades/{tradeId},Deleting your pending trade,,204 no content
+PATCH,/trades/{tradeId}/accept,Accepting another user's pending trade (you become recipient),{status: ACCEPT},"{tradeId, initiatorId, recipientId?, offerProductId, requestedProductId, status, message}"
+,,,,
+GET,/sellers/{sellerId}/reviews,[Public] list seller reviews,,"{sellerId, reviews:[{reviewId, authorId, rating, comment}], averageRating}"
+POST,/sellers/{sellerId}/reviews,create a review for a seller you have bought from or traded with; one per seller,"{rating, comment}","{reviewId, authorId, rating, comment}"
+GET,/sellers/{sellerId}/listings,[Public] list all seller listings,,"{sellerId, listings:[{listingId, productId, sellerId, title, category, condition, saleType, price, status, imageUrl}]}"
+PATCH,/reviews/{reviewId},editing your own review,"{rating?, comment?}","{reviewId, authorId, rating, comment}"
+DELETE,/reviews/{reviewId},deleting your own review,,204 no content
+GET,/reviews,viewing all reviews you wrote,,"{reviews:[{reviewId, authorId, rating, comment}]}"
+,,,,
+GET,/search,"[Public] search for a specific item. Query: q, plus the same filters as /listings",,"{listings:[{listingId, productId, sellerId, title, category, condition, saleType, price, status, imageUrl}], page, total}"
+GET,/user/{userId},[Public] another user's public profile,,"{id, displayname, averageRating, reviewCount}"
+GET,/user,your profile (also restores login after a page refresh),,"{id, email, displayname, role, reviews:[{reviewId, rating, comment}]}"
+PATCH,/user,updating your profile,"{email?, displayname?, password?}","{id, email, displayname, role}"
+,,,,
+GET,/products,"[Public] all types of products we have (gameboy, ds, ps1, ps2, etc). Query: category",,"{products:[{productId, name, platform}]}"
+GET,/products/{productId},[Public] information for a particular product,,"{productId, name, platform, company, categoryId, recentSales:[{price, soldAt}]}"
+GET,/products/{productId}/listings,"[Public] listings of a specific product. Query: page, limit",,"{listings:[{listingId, productId, sellerId, title, category, condition, saleType, price, status, imageUrl}], page, total}"
+POST,/products,[Admin] create a product,"{name, platform, company, categoryId}","{productId, name, platform, company, categoryId}"
+PATCH,/products/{productId},[Admin] edit a product,"{name?, platform?, company?, categoryId?}","{productId, name, platform, company, categoryId}"
+DELETE,/products/{productId},[Admin] delete a product with no listings,,204 no content
+GET,/categories,[Public] list categories,,"{categories:[{categoryId, name}]}"
+POST,/categories,[Admin] create a category,{name},"{categoryId, name}"
+PATCH,/categories/{categoryId},[Admin] rename a category,{name},"{categoryId, name}"
+DELETE,/categories/{categoryId},[Admin] delete a category with no products,,204 no content
+,,,,
+POST,/reports/{listingId},reporting a listing,{reason?},{listingId}
+DELETE,/reports/{listingId},remove your report,,204 no content
+GET,/reports,[Admin] list of all reported listings to review,,"{listings:[{listingId, productId, sellerId, title, category, condition, saleType, price, status, imageUrl, reportCount}]}"
+DELETE,/reports/{listingId}/remove-listing,[Admin] remove a listing after reviewing,,204 no content
+,,,,
+GET,/health,[Public] health check for deployment,,"{status:""ok""}"
