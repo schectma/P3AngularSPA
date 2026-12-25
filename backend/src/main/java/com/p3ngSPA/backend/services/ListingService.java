@@ -1,5 +1,125 @@
 package com.p3ngSPA.backend.services;
 
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.p3ngSPA.backend.dto.ListingSummaryDto;
+import com.p3ngSPA.backend.dto.NewListingRequest;
+import com.p3ngSPA.backend.exception.IllegalAuctionEndTimeException;
+import com.p3ngSPA.backend.exception.InvalidAuctionEndTimeException;
+import com.p3ngSPA.backend.exception.ListingNotFoundException;
+import com.p3ngSPA.backend.exception.ProductNotFoundException;
+import com.p3ngSPA.backend.exception.UserNotFoundException;
+import com.p3ngSPA.backend.models.Listing;
+import com.p3ngSPA.backend.models.Product;
+import com.p3ngSPA.backend.models.SaleTypeEnum;
+import com.p3ngSPA.backend.models.User;
+import com.p3ngSPA.backend.repository.CategoryRepository;
+import com.p3ngSPA.backend.repository.ListingRepository;
+import com.p3ngSPA.backend.repository.ListingSpecs;
+import com.p3ngSPA.backend.repository.ProductRepository;
+import com.p3ngSPA.backend.repository.UserRepository;
+
+import lombok.RequiredArgsConstructor;
+
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class ListingService {
-    
+    private final ListingRepository listingRepository;
+    private final ProductRepository productRepository;
+    private final UserRepository userRepository;
+
+    public Page<ListingSummaryDto> findListings(
+            Long productId,
+            Long sellerId,
+            Double minPrice,
+            Double maxPrice,
+            String query,
+            SaleTypeEnum saleType,
+            Pageable pageable) {
+
+        Specification<Listing> spec = Specification.where(ListingSpecs.isActive())
+                .and(ListingSpecs.hasProductId(productId))
+                .and(ListingSpecs.hasSellerId(sellerId))
+                .and(ListingSpecs.minPrice(minPrice))
+                .and(ListingSpecs.maxPrice(maxPrice))
+                .and(ListingSpecs.nameContains(query))
+                .and(ListingSpecs.hasSaleType(saleType));
+
+        return listingRepository.findAll(spec, pageable)
+                .map(this::toSummaryDto);
+    }
+
+    private ListingSummaryDto toSummaryDto(Listing listing) {
+        return new ListingSummaryDto(
+                listing.getId(),
+                listing.getName(),
+                listing.getCondition(),
+                listing.getPrice(),
+                listing.getProduct().getName(),
+                listing.getSeller().getDisplayName(),
+                listing.getSaleType()
+        );
+    }
+
+    public Listing findListById(Long id){
+        return listingRepository.findById(id)
+                .orElseThrow(() -> new ListingNotFoundException(id));
+    }
+
+    @Transactional
+    public ListingSummaryDto createNewListing(NewListingRequest req, Long currentUserId) {
+        if(req.saleType() == SaleTypeEnum.AUCTION){
+            //auction sale type but invalid auction end time
+            if(req.auctionEndsAt() == null || !req.auctionEndsAt().isAfter(OffsetDateTime.now(ZoneOffset.UTC)))
+                throw new InvalidAuctionEndTimeException();
+        }
+        else if(req.auctionEndsAt() != null)
+            //fixed sale type but has an auction end time
+            throw new IllegalAuctionEndTimeException();
+
+        Product product = productRepository.findById(req.productId())
+                            .orElseThrow(() -> new ProductNotFoundException(req.productId()));
+        User seller = userRepository.findById(currentUserId)
+                        .orElseThrow(() -> new UserNotFoundException(currentUserId));
+        
+        Listing listing = new Listing();
+        listing.setProduct(product);
+        listing.setSeller(seller);
+        listing.setName(req.name().trim());
+        listing.setDescription(req.description() != null ? req.description().trim() : null);
+        listing.setPrice(req.price());
+        listing.setStockQuantity(req.stockQuantity());
+        listing.setImageUrl(req.imageUrl());
+        listing.setCondition(req.condition());
+        listing.setSaleType(req.saleType());
+        listing.setAuctionEndsAt(req.auctionEndsAt());
+        listing.setActive(true);
+        
+        Listing saved = listingRepository.saveAndFlush(listing);
+        return toSummaryDto(saved);
+    }
+
+    public Listing replaceListing(Long id, Listing listing){
+        if(!listingRepository.existsById(id)){
+            throw new ListingNotFoundException(id);
+        }
+        listing.setId(id);
+        return listingRepository.saveAndFlush(listing);
+    }
+
+    public void deleteListing(Long id){
+        if(!listingRepository.existsById(id)){
+            throw new ListingNotFoundException(id);
+        }
+        listingRepository.deleteById(id);
+    }
 }
