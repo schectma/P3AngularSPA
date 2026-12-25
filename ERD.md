@@ -23,6 +23,8 @@ erDiagram
         decimal price
         int stock_quantity
         string condition
+        string sale_type
+        datetime auction_ends_at
         string image_url
         boolean active
     }
