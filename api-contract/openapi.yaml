@@ -121,10 +121,16 @@ paths:
     get:
       tags:
         - Listings
-      summary: Active listings
+      summary: Active listings, optionally filtered by a search query
       operationId: getListings
       security: []
       parameters:
+        - name: query
+          in: query
+          required: false
+          description: Case-insensitive substring match against the listing name; blank values are ignored.
+          schema:
+            type: string
         - $ref: '#/components/parameters/CategoryFilter'
         - $ref: '#/components/parameters/MinPrice'
         - $ref: '#/components/parameters/MaxPrice'
@@ -1149,34 +1155,6 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/ServerError'
-  /search:
-    get:
-      tags:
-        - Search and users
-      summary: Search listings
-      operationId: search
-      security: []
-      parameters:
-        - name: q
-          in: query
-          required: true
-          schema:
-            type: string
-            minLength: 1
-        - $ref: '#/components/parameters/CategoryFilter'
-        - $ref: '#/components/parameters/MinPrice'
-        - $ref: '#/components/parameters/MaxPrice'
-        - $ref: '#/components/parameters/ConditionFilter'
-        - $ref: '#/components/parameters/SaleTypeFilter'
-        - $ref: '#/components/parameters/Page'
-        - $ref: '#/components/parameters/Limit'
-      responses:
-        '200':
-          $ref: '#/components/responses/ListingPage'
-        '400':
-          $ref: '#/components/responses/BadRequest'
         '500':
           $ref: '#/components/responses/ServerError'
   /user/{userId}:
