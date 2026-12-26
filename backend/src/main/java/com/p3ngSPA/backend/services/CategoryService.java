@@ -7,9 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.p3ngSPA.backend.dto.CategoryRequest;
 import com.p3ngSPA.backend.exception.CategoryNotFoundException;
-import com.p3ngSPA.backend.exception.ProductNotFoundException;
 import com.p3ngSPA.backend.models.Category;
-import com.p3ngSPA.backend.models.Product;
 import com.p3ngSPA.backend.repository.CategoryRepository;
 
 import lombok.RequiredArgsConstructor;
