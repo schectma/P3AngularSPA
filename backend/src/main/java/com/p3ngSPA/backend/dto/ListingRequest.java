@@ -11,7 +11,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
-public record NewListingRequest(
+public record ListingRequest(
         @NotNull Long productId,
         @NotBlank @Size(max = 100) String name,
         @Size(max = 1000) String description,

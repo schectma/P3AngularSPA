@@ -17,7 +17,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "listings")
+@Table(name = "listing")
 @Data
 @NoArgsConstructor
 public class Listing {

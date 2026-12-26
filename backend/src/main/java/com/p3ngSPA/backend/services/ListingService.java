@@ -9,8 +9,8 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.p3ngSPA.backend.dto.ListingSummaryDto;
-import com.p3ngSPA.backend.dto.NewListingRequest;
+import com.p3ngSPA.backend.dto.ListingSummary;
+import com.p3ngSPA.backend.dto.ListingRequest;
 import com.p3ngSPA.backend.exception.IllegalAuctionEndTimeException;
 import com.p3ngSPA.backend.exception.InvalidAuctionEndTimeException;
 import com.p3ngSPA.backend.exception.ListingNotFoundException;
@@ -20,7 +20,6 @@ import com.p3ngSPA.backend.models.Listing;
 import com.p3ngSPA.backend.models.Product;
 import com.p3ngSPA.backend.models.SaleTypeEnum;
 import com.p3ngSPA.backend.models.User;
-import com.p3ngSPA.backend.repository.CategoryRepository;
 import com.p3ngSPA.backend.repository.ListingRepository;
 import com.p3ngSPA.backend.repository.ListingSpecs;
 import com.p3ngSPA.backend.repository.ProductRepository;
@@ -37,7 +36,7 @@ public class ListingService {
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
 
-    public Page<ListingSummaryDto> findListings(
+    public Page<ListingSummary> findListings(
             Long productId,
             Long sellerId,
             Double minPrice,
@@ -58,8 +57,8 @@ public class ListingService {
                 .map(this::toSummaryDto);
     }
 
-    private ListingSummaryDto toSummaryDto(Listing listing) {
-        return new ListingSummaryDto(
+    private ListingSummary toSummaryDto(Listing listing) {
+        return new ListingSummary(
                 listing.getId(),
                 listing.getName(),
                 listing.getCondition(),
@@ -76,7 +75,7 @@ public class ListingService {
     }
 
     @Transactional
-    public ListingSummaryDto createNewListing(NewListingRequest req, Long currentUserId) {
+    public ListingSummary createNewListing(ListingRequest req, Long currentUserId) {
         if(req.saleType() == SaleTypeEnum.AUCTION){
             //auction sale type but invalid auction end time
             if(req.auctionEndsAt() == null || !req.auctionEndsAt().isAfter(OffsetDateTime.now(ZoneOffset.UTC)))
@@ -108,12 +107,33 @@ public class ListingService {
         return toSummaryDto(saved);
     }
 
-    public Listing replaceListing(Long id, Listing listing){
-        if(!listingRepository.existsById(id)){
-            throw new ListingNotFoundException(id);
+    public ListingSummary replaceListing(Long id, ListingRequest req){
+        Listing listing = listingRepository.findById(id)
+            .orElseThrow(() -> new ListingNotFoundException(id));
+
+        if (req.saleType() == SaleTypeEnum.AUCTION) {
+            if (req.auctionEndsAt() == null || !req.auctionEndsAt().isAfter(OffsetDateTime.now(ZoneOffset.UTC))) {
+                throw new InvalidAuctionEndTimeException();
+            }
+        } else if (req.auctionEndsAt() != null) {
+            throw new IllegalAuctionEndTimeException();
         }
-        listing.setId(id);
-        return listingRepository.saveAndFlush(listing);
+
+        Product product = productRepository.findById(req.productId())
+                .orElseThrow(() -> new ProductNotFoundException(req.productId()));
+
+        listing.setProduct(product);
+        listing.setName(req.name().trim());
+        listing.setDescription(req.description() != null ? req.description().trim() : null);
+        listing.setPrice(req.price());
+        listing.setStockQuantity(req.stockQuantity());
+        listing.setImageUrl(req.imageUrl());
+        listing.setCondition(req.condition());
+        listing.setSaleType(req.saleType());
+        listing.setAuctionEndsAt(req.auctionEndsAt());
+
+        Listing saved = listingRepository.saveAndFlush(listing);
+        return toSummaryDto(saved);
     }
 
     public void deleteListing(Long id){
