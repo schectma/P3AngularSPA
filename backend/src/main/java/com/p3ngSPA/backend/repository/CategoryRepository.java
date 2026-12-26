@@ -8,5 +8,5 @@ import com.p3ngSPA.backend.models.Category;
 
 
 public interface CategoryRepository extends JpaRepository<Category, Long> {
-    Optional<Category> findByName(String name);
+    
 }

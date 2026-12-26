@@ -7,7 +7,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.p3ngSPA.backend.dto.ProductRequest;
 import com.p3ngSPA.backend.exception.CategoryNotFoundException;
-import com.p3ngSPA.backend.exception.ListingNotFoundException;
 import com.p3ngSPA.backend.exception.ProductNotFoundException;
 import com.p3ngSPA.backend.models.Category;
 import com.p3ngSPA.backend.models.Product;
