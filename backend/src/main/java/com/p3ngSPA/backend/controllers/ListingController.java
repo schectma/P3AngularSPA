@@ -8,14 +8,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.p3ngSPA.backend.dto.ListingSummaryDto;
-import com.p3ngSPA.backend.dto.NewListingRequest;
+import com.p3ngSPA.backend.dto.ListingSummary;
+import com.p3ngSPA.backend.dto.ListingRequest;
 import com.p3ngSPA.backend.models.Listing;
 import com.p3ngSPA.backend.models.SaleTypeEnum;
 import com.p3ngSPA.backend.services.ListingService;
@@ -35,7 +36,7 @@ public class ListingController {
 
     //example pageable query parameter /listings?page=0&size=20&sort=id,asc
     @GetMapping
-    public ResponseEntity<Page<ListingSummaryDto>> getListings(
+    public ResponseEntity<Page<ListingSummary>> getListings(
         @RequestParam(required = false) Long productId,
         @RequestParam(required = false) Long sellerId,
         @RequestParam(required = false) Double minPrice,
@@ -49,8 +50,8 @@ public class ListingController {
 
     //throws 400 bad request if NewListingRequest validation fails
     @PostMapping
-    public ResponseEntity<ListingSummaryDto> createListing(@Valid @RequestBody NewListingRequest req, @RequestParam Long sellerId){
-        ListingSummaryDto saved = listingService.createNewListing(req, sellerId);
+    public ResponseEntity<ListingSummary> createListing(@Valid @RequestBody ListingRequest req, @RequestParam Long sellerId){
+        ListingSummary saved = listingService.createNewListing(req, sellerId);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
@@ -60,8 +61,8 @@ public class ListingController {
     }
     
     @PutMapping("/{id}")
-    public ResponseEntity<Listing> updateListingById(@PathVariable Long id, @RequestBody Listing list) {
-        return ResponseEntity.ok(listingService.replaceListing(id, list));
+    public ResponseEntity<ListingSummary> replaceListingById(@PathVariable Long id, @Valid @RequestBody ListingRequest req) {
+        return ResponseEntity.ok(listingService.replaceListing(id, req));
     }
 
     @DeleteMapping("/{id}")
