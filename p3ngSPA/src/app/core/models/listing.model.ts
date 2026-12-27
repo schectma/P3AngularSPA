@@ -17,7 +17,7 @@ export interface ListingRequest {
 
 export interface BidRequest {
   userId: number;
-  price: number;
+  amount: number;
 }
 
 export interface ListingSummary {

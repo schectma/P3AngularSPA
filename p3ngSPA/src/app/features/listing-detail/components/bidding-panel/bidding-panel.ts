@@ -59,7 +59,7 @@ export class BiddingPanel {
 
     const payload: BidRequest = {
       userId: this.currentUserId(),
-      price: price,
+      amount: price,
     };
 
     this.submitting.set(true);
