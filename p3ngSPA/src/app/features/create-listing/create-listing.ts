@@ -158,7 +158,7 @@ export class CreateListing {
 
     request$.pipe(finalize(() => this.submitting.set(false))).subscribe({
       next: (created) => {
-        this.clearSelectedFile();
+        this.clearSelectedFile()
         this.listingCreated.emit(created);
         //void this.router.navigate(['/listings', created.id]);
         console.log("created listing");
