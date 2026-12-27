@@ -25,7 +25,7 @@ class CustomUserDetailsServiceTests {
         User user = new User();
         user.setEmail("user@example.com");
         user.setPasswordHash("encoded-password");
-        user.setRole(User.Role.USER);
+        user.setRole(User.Role.ROLE_USER);
         when(userRepository.findByEmail("user@example.com")).thenReturn(Optional.of(user));
 
         UserDetails userDetails = userDetailsService.loadUserByUsername("user@example.com");

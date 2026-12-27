@@ -13,7 +13,7 @@ class UserDetailsAdapterTests {
         User user = new User();
         user.setEmail("user@example.com");
         user.setPasswordHash("encoded-password");
-        user.setRole(User.Role.ADMIN);
+        user.setRole(User.Role.ROLE_ADMIN);
 
         UserDetailsAdapter adapter = new UserDetailsAdapter(user);
 
