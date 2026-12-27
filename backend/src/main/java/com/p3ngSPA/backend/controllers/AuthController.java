@@ -3,6 +3,7 @@ import java.util.Locale;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
@@ -59,15 +60,14 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    Map<String, UserResponse> login(@Valid @RequestBody LoginRequest body,
-                                    HttpServletRequest req, HttpServletResponse res) {
-        return Map.of("user", signIn(body.email(), body.password(), req, res));
+    ResponseEntity<Map<String, UserResponse>> login(@Valid @RequestBody LoginRequest body,
+            HttpServletRequest req, HttpServletResponse res) {
+        return ResponseEntity.ok(Map.of("user", signIn(body.email(), body.password(), req, res)));
     }
 
     @PostMapping("/register")
-    @ResponseStatus(HttpStatus.CREATED)
-    UserResponse register(@Valid @RequestBody RegisterRequest body,
-                          HttpServletRequest req, HttpServletResponse res) {
+    ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest body,
+            HttpServletRequest req, HttpServletResponse res) {
         String email = body.email().trim().toLowerCase(Locale.ROOT);
         if (users.existsByEmail(email)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already registered");
@@ -77,7 +77,9 @@ public class AuthController {
         user.setDisplayName(body.displayname());
         user.setPasswordHash(encoder.encode(body.password()));
         users.save(user);
-        return signIn(email, body.password(), req, res);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(signIn(email, body.password(), req, res));
     }
 
 
@@ -101,10 +103,9 @@ public class AuthController {
     }
 
     @ExceptionHandler(AuthenticationException.class)
-    @ResponseStatus(HttpStatus.UNAUTHORIZED)
-    Map<String, Object> badCredentials() {
-        return Map.of("error",
-                Map.of("code", "bad_credentials", "message", "Wrong email or password"));
+    ResponseEntity<Map<String, Object>> badCredentials() {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error",
+                Map.of("code", "bad_credentials", "message", "Wrong email or password")));
     }
 
 
