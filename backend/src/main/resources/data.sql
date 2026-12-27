@@ -1,6 +1,7 @@
 INSERT INTO category (name)
-VALUES ('Consoles'), ('Games'), ('Accessories')
-ON CONFLICT (name) DO NOTHING;
+SELECT v.name
+FROM (VALUES ('Consoles'), ('Games'), ('Accessories')) AS v(name)
+WHERE NOT EXISTS (SELECT 1 FROM category c WHERE c.name = v.name);
 
 -- Local development admin. The password is seeded as a BCrypt hash.
 INSERT INTO "users" (email, password_hash, display_name, role, created_at)
@@ -8,7 +9,7 @@ VALUES (
     'admin@p3ngspa.local',
     '$2a$10$x9gHlh1dWrV/s15jl/8cHu4SzZHRAn.ewD0jTKSVD7DF.zL4g9j.a',
     'P3ngSPA Admin',
-    'ADMIN',
+    'ROLE_ADMIN',
     CURRENT_TIMESTAMP
 )
 ON CONFLICT (email) DO NOTHING;

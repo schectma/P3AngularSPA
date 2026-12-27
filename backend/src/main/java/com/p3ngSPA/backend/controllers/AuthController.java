@@ -23,7 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.security.web.csrf.CsrfToken;
 
 import com.p3ngSPA.backend.repository.UserRepository;
-import com.p3ngSPA.backend.security.AppUser;
+import com.p3ngSPA.backend.security.UserDetailsAdapter;
 import com.p3ngSPA.backend.models.User;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -96,7 +96,7 @@ public class AuthController {
         SecurityContextHolder.setContext(context);
         contextRepo.saveContext(context, req, res);
 
-        AppUser user = (AppUser) auth.getPrincipal();
+        UserDetailsAdapter user = (UserDetailsAdapter) auth.getPrincipal();
         String role = auth.getAuthorities().stream()
                 .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority())) ? "admin" : "user";
         return new UserResponse(user.getId(), user.getUsername(), user.getDisplayName(), role);

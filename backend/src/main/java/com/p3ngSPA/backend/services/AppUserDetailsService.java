@@ -6,7 +6,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import com.p3ngSPA.backend.repository.UserRepository;
-import com.p3ngSPA.backend.security.AppUser;
+import com.p3ngSPA.backend.security.UserDetailsAdapter;
 
 @Service
 public class AppUserDetailsService implements UserDetailsService {
@@ -19,7 +19,7 @@ public class AppUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String email) {
         return users.findByEmail(email.trim().toLowerCase(Locale.ROOT))
-                .map(AppUser::new)
+                .map(UserDetailsAdapter::new)
                 .orElseThrow(() -> new UsernameNotFoundException("Unknown user"));
     }
 }
