@@ -1,0 +1,68 @@
+import { Product } from './product.model';
+
+export type ListingCondition = 'new' | 'open_box' | 'refurbished' | 'used';
+export type SaleType = 'fixed' | 'auction';
+
+export interface ListingRequest {
+  productId: number;
+  name: string;
+  description?: string | null;
+  price: number;
+  stockQuantity: number;
+  imageUrl?: string | null;
+  condition: ListingCondition;
+  saleType: SaleType;
+  auctionEndsAt?: string | null;
+}
+
+export interface ListingSummary {
+  id: number;
+  name: string;
+  condition: ListingCondition;
+  price: number;
+  productName: string;
+  imageUrl: string | null;
+  saleType: SaleType;
+}
+
+export interface ListingDetail {
+  id: number;
+  product: Product;
+  seller: {
+    id: number;
+    displayName: string;
+  };
+  name: string;
+  description: string | null;
+  price: number;
+  stockQuantity: number;
+  imageUrl: string | null;
+  condition: ListingCondition;
+  saleType: SaleType;
+  auctionEndsAt: string | null;
+  active: boolean;
+}
+
+export interface ListingFilters {
+  productId?: number;
+  sellerId?: number;
+  minPrice?: number;
+  maxPrice?: number;
+  query?: string;
+  saleType?: SaleType;
+  page?: number;
+  size?: number;
+  sort?: string | string[];
+}
+
+export interface SpringPage<T> {
+  content: T[];
+  number: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  numberOfElements: number;
+  first: boolean;
+  last: boolean;
+  empty: boolean;
+}
