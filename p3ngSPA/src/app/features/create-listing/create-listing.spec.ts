@@ -71,8 +71,8 @@ describe('CreateListing', () => {
     expect(component.form.touched).toBe(true);
   });
 
-  it('submits normalized form values and emits the created listing', () => {
-    fixture.componentRef.setInput('sellerId', 9);
+  it('submits normalized form values and navigates to the created listing', () => {
+    component.sellerId.set(9);
     component.form.setValue({
       productId: 1,
       name: '  Used camera  ',
@@ -84,9 +84,6 @@ describe('CreateListing', () => {
       saleType: 'fixed',
       auctionEndsAt: '',
     });
-    let emittedListing: ListingSummary | undefined;
-    component.listingCreated.subscribe((listing) => (emittedListing = listing));
-
     component.onSubmit();
 
     expect(listingApi.createListing).toHaveBeenCalledWith(
@@ -103,7 +100,7 @@ describe('CreateListing', () => {
       },
       9
     );
-    expect(emittedListing).toEqual(createdListing);
+    expect(router.navigate).toHaveBeenCalledWith(['/listings', createdListing.id]);
     expect(component.submitting()).toBe(false);
   });
 });
