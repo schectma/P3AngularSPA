@@ -1,5 +1,7 @@
 package com.p3ngSPA.backend.models;
 
+import java.time.OffsetDateTime;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -14,9 +16,8 @@ import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.math.BigDecimal;
 @Entity
-@Table(name = "listings")
+@Table(name = "listing")
 @Data
 @NoArgsConstructor
 public class Listing {
@@ -35,21 +36,31 @@ public class Listing {
     @Column(name = "name", nullable = false, length = 100)
     private String name;
 
+    //null description means no description was provided
     @Column(name = "description", length = 1000)
     private String description;
 
     @Column(name = "price", nullable = false)
-    private BigDecimal price;
+    private double price;
 
-    @Column(name = "stock_quantity")
+    @Column(name = "stock_quantity", nullable = false)
     private Integer stockQuantity;
 
+    //null image url means images was not provided
     @Column(name = "image_url", length = 500)
     private String imageUrl;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "Condition", length = 50)
+    @Column(name = "Condition", nullable = false, length = 50)
     private ConditionEnum condition;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "sale_type", nullable = false, length = 20)
+    private SaleTypeEnum saleType;
+
+    //auction_end at could be null
+    @Column(name = "auction_ends_at")
+    private OffsetDateTime auctionEndsAt;
 
     @Column(name = "active", nullable = false)
     private boolean active;
