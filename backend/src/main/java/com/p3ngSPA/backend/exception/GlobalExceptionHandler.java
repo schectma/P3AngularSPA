@@ -39,14 +39,21 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalAuctionEndTimeException.class)
     public ResponseEntity<String> handleIllegalAuctionEndTime(IllegalAuctionEndTimeException ex) {
         return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
+                .status(HttpStatus.BAD_REQUEST)
                 .body(ex.getMessage());
     }
 
     @ExceptionHandler(InvalidAuctionEndTimeException.class)
     public ResponseEntity<String> handleInvalidAuctionEndTime(InvalidAuctionEndTimeException ex) {
         return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(IllegalBidPriceException.class)
+    public ResponseEntity<String> handleIllegalBidPrice(IllegalBidPriceException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
                 .body(ex.getMessage());
     }
 

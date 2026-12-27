@@ -134,6 +134,20 @@ class ListingControllerTests {
         verify(listingService).deleteListing(7L);
     }
 
+    @Test
+    void placeBidReturnsUpdatedListingSummary() throws Exception {
+        when(listingService.placeBid(7L, 5L, 15.0)).thenReturn(summary(7L, "Auction listing"));
+
+        mockMvc.perform(post("/listings/7/bids")
+                        .contentType("application/json")
+                        .content("{\"userId\":5,\"price\":15.0}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(7))
+                .andExpect(jsonPath("$.name").value("Auction listing"));
+
+        verify(listingService).placeBid(7L, 5L, 15.0);
+    }
+
     private static ListingSummary summary(Long id, String name) {
         return new ListingSummary(id, name, ConditionEnum.USED, 12.5, "Novel", null, SaleTypeEnum.FIXED);
     }

@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.p3ngSPA.backend.dto.BidRequest;
 import com.p3ngSPA.backend.dto.ListingRequest;
 import com.p3ngSPA.backend.dto.ListingSummary;
 import com.p3ngSPA.backend.models.Listing;
@@ -78,7 +79,6 @@ public class ListingController {
         return ResponseEntity.noContent().build(); 
     }
 
-
     //uploading image and saving it under uploads/listings folder
     public record ImageUploadResponse(String imageUrl) {}
 
@@ -97,5 +97,13 @@ public class ListingController {
 
         String imageUrl = "/uploads/listings/" + safeName;
         return ResponseEntity.ok(new ImageUploadResponse(imageUrl));
+    }
+
+    //placing a bid
+    @PostMapping("/{id}/bids")
+    public ResponseEntity<ListingSummary> placeBid(
+            @PathVariable Long id,
+            @Valid @RequestBody BidRequest req) {
+        return ResponseEntity.ok(listingService.placeBid(id, req.userId(), req.price()));
     }
 }
