@@ -21,7 +21,7 @@ export class ListingDetail {
   private readonly api = inject(ListingApiService);
 
   readonly id = input.required<string | number>();
-  readonly currentUserId = signal(45)//input<number>();
+  readonly currentUserId = signal(4)//input<number>();
 
   readonly loading = signal(true);
   readonly errorMessage = signal<string | null>(null);

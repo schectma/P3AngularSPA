@@ -50,11 +50,13 @@ export interface ListingDetail {
 
 export interface ListingFilters {
   productId?: number;
+  categoryId?: number;
   sellerId?: number;
   minPrice?: number;
   maxPrice?: number;
   query?: string;
   saleType?: SaleType;
+  condition?: ListingCondition;
   page?: number;
   size?: number;
   sort?: string | string[];
