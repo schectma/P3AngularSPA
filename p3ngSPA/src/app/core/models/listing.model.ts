@@ -15,6 +15,11 @@ export interface ListingRequest {
   auctionEndsAt?: string | null;
 }
 
+export interface BidRequest {
+  userId: number;
+  price: number;
+}
+
 export interface ListingSummary {
   id: number;
   name: string;
