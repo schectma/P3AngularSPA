@@ -19,8 +19,7 @@ export class CreateListing {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
 
-  readonly sellerId = input<number>(1);
-  readonly listingCreated = output<ListingSummary>();
+  readonly sellerId = signal(1); //input<number>(1);
 
   readonly products = toSignal(this.api.getProducts(), { initialValue: [] as Product[] });
   readonly submitting = signal(false);
@@ -158,14 +157,12 @@ export class CreateListing {
 
     request$.pipe(finalize(() => this.submitting.set(false))).subscribe({
       next: (created) => {
-        this.clearSelectedFile()
-        this.listingCreated.emit(created);
-        //void this.router.navigate(['/listings', created.id]);
+        void this.router.navigate(['/listings', created.id]);
         console.log("created listing");
       },
       error: (err) => {
         this.errorMessage.set(
-          err?.error?.message ?? 'Could not create listing. Check your upload and inputs.'
+          err?.error ?? 'Could not create listing. Check your upload and inputs.'
         );
       },
     });

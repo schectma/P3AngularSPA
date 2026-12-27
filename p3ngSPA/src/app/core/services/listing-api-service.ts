@@ -94,4 +94,15 @@ export class ListingApiService {
     formData.append('file', file);
     return this.http.post<{ imageUrl: string }>(`${API_BASE_URL}/listings/upload`, formData);
   }
+
+  resolveAssetUrl(path: string | null | undefined): string | null {
+    const trimmed = path?.trim();
+    if (!trimmed) {
+      return null;
+    }
+    if (/^(https?:\/\/|blob:|data:)/i.test(trimmed)) {
+      return trimmed;
+    }
+    return `${API_BASE_URL}${trimmed.startsWith('/') ? '' : '/'}${trimmed}`;
+  }
 }
