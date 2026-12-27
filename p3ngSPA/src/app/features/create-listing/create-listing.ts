@@ -94,6 +94,7 @@ export class CreateListing {
     this.selectedFile.set(file);
 
     if (!file) {
+      this.localPreviewUrl.set(null);
       return;
     }
 
