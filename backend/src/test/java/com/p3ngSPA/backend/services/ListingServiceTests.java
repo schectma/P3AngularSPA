@@ -1,0 +1,225 @@
+package com.p3ngSPA.backend.services;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Optional;
+
+import com.p3ngSPA.backend.dto.ListingRequest;
+import com.p3ngSPA.backend.dto.ListingSummary;
+import com.p3ngSPA.backend.exception.IllegalAuctionEndTimeException;
+import com.p3ngSPA.backend.exception.InvalidAuctionEndTimeException;
+import com.p3ngSPA.backend.exception.ListingNotFoundException;
+import com.p3ngSPA.backend.exception.ProductNotFoundException;
+import com.p3ngSPA.backend.exception.UserNotFoundException;
+import com.p3ngSPA.backend.models.ConditionEnum;
+import com.p3ngSPA.backend.models.Listing;
+import com.p3ngSPA.backend.models.Product;
+import com.p3ngSPA.backend.models.SaleTypeEnum;
+import com.p3ngSPA.backend.models.User;
+import com.p3ngSPA.backend.repository.ListingRepository;
+import com.p3ngSPA.backend.repository.ProductRepository;
+import com.p3ngSPA.backend.repository.UserRepository;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+
+@ExtendWith(MockitoExtension.class)
+class ListingServiceTests {
+    @Mock
+    private ListingRepository listingRepository;
+
+    @Mock
+    private ProductRepository productRepository;
+
+    @Mock
+    private UserRepository userRepository;
+
+    @InjectMocks
+    private ListingService listingService;
+
+    @Test
+    void findListingsMapsRepositoryPageToSummaries() {
+        Pageable pageable = PageRequest.of(0, 10, Sort.by("id"));
+        Listing listing = listing(7L, "Used book", product(3L, "Novel"), user(4L, "seller"));
+        when(listingRepository.findAll(
+                org.mockito.ArgumentMatchers.<Specification<Listing>>any(), eq(pageable)))
+                .thenReturn(new PageImpl<>(List.of(listing), pageable, 1));
+
+        Page<ListingSummary> results = listingService.findListings(
+                3L, 4L, 1.0, 20.0, "book", SaleTypeEnum.FIXED, pageable);
+
+        assertEquals(1, results.getTotalElements());
+        assertEquals(7L, results.getContent().get(0).getId());
+        assertEquals("Used book", results.getContent().get(0).getName());
+        assertEquals("Novel", results.getContent().get(0).getProductName());
+        verify(listingRepository).findAll(
+                org.mockito.ArgumentMatchers.<Specification<Listing>>any(), eq(pageable));
+    }
+
+    @Test
+    void findListByIdThrowsWhenMissing() {
+        when(listingRepository.findById(42L)).thenReturn(Optional.empty());
+
+        assertThrows(ListingNotFoundException.class, () -> listingService.findListById(42L));
+    }
+
+    @Test
+    void findListByIdReturnsListing() {
+        Listing expected = listing(7L, "Used book", product(3L, "Novel"), user(4L, "seller"));
+        when(listingRepository.findById(7L)).thenReturn(Optional.of(expected));
+
+        assertSame(expected, listingService.findListById(7L));
+    }
+
+    @Test
+    void createNewListingTrimsTextAndReturnsSummary() {
+        Product product = product(3L, "Novel");
+        User seller = user(4L, "seller");
+        when(productRepository.findById(3L)).thenReturn(Optional.of(product));
+        when(userRepository.findById(4L)).thenReturn(Optional.of(seller));
+        when(listingRepository.saveAndFlush(any(Listing.class))).thenAnswer(invocation -> {
+            Listing saved = invocation.getArgument(0);
+            saved.setId(7L);
+            return saved;
+        });
+
+        ListingSummary result = listingService.createNewListing(
+                request(SaleTypeEnum.FIXED, null, "  Used book  ", "  A description  "), 4L);
+
+        assertEquals(7L, result.getId());
+        assertEquals("Used book", result.getName());
+        ArgumentCaptor<Listing> savedListing = ArgumentCaptor.forClass(Listing.class);
+        verify(listingRepository).saveAndFlush(savedListing.capture());
+        assertEquals("A description", savedListing.getValue().getDescription());
+        assertEquals(2, savedListing.getValue().getStockQuantity());
+        assertEquals(12.5, savedListing.getValue().getPrice());
+    }
+
+    @Test
+    void createNewListingRejectsAuctionWithoutFutureEndTime() {
+        assertThrows(InvalidAuctionEndTimeException.class,
+                () -> listingService.createNewListing(
+                        request(SaleTypeEnum.AUCTION, null, "Listing", null), 4L));
+    }
+
+    @Test
+    void createNewListingRejectsEndTimeForFixedSale() {
+        OffsetDateTime future = OffsetDateTime.now().plusDays(1);
+
+        assertThrows(IllegalAuctionEndTimeException.class,
+                () -> listingService.createNewListing(
+                        request(SaleTypeEnum.FIXED, future, "Listing", null), 4L));
+    }
+
+    @Test
+    void createNewListingThrowsWhenProductIsMissing() {
+        when(productRepository.findById(3L)).thenReturn(Optional.empty());
+
+        assertThrows(ProductNotFoundException.class,
+                () -> listingService.createNewListing(
+                        request(SaleTypeEnum.FIXED, null, "Listing", null), 4L));
+    }
+
+    @Test
+    void createNewListingThrowsWhenSellerIsMissing() {
+        when(productRepository.findById(3L)).thenReturn(Optional.of(product(3L, "Novel")));
+        when(userRepository.findById(4L)).thenReturn(Optional.empty());
+
+        assertThrows(UserNotFoundException.class,
+                () -> listingService.createNewListing(
+                        request(SaleTypeEnum.FIXED, null, "Listing", null), 4L));
+    }
+
+    @Test
+    void replaceListingUpdatesFieldsAndPreservesCurrentSeller() {
+        User originalSeller = user(4L, "seller");
+        Product originalProduct = product(2L, "Old product");
+        Product replacementProduct = product(3L, "Novel");
+        Listing existing = listing(7L, "Old listing", originalProduct, originalSeller);
+        when(listingRepository.findById(7L)).thenReturn(Optional.of(existing));
+        when(productRepository.findById(3L)).thenReturn(Optional.of(replacementProduct));
+        when(listingRepository.saveAndFlush(existing)).thenReturn(existing);
+
+        ListingSummary result = listingService.replaceListing(
+                7L, request(SaleTypeEnum.FIXED, null, "  New listing  ", null));
+
+        assertEquals(7L, result.getId());
+        assertEquals("New listing", existing.getName());
+        assertSame(replacementProduct, existing.getProduct());
+        assertSame(originalSeller, existing.getSeller());
+    }
+
+    @Test
+    void replaceListingThrowsWhenMissing() {
+        when(listingRepository.findById(42L)).thenReturn(Optional.empty());
+
+        assertThrows(ListingNotFoundException.class,
+                () -> listingService.replaceListing(
+                        42L, request(SaleTypeEnum.FIXED, null, "Listing", null)));
+    }
+
+    @Test
+    void deleteListingDeletesExistingListing() {
+        when(listingRepository.existsById(7L)).thenReturn(true);
+
+        listingService.deleteListing(7L);
+
+        verify(listingRepository).deleteById(7L);
+    }
+
+    @Test
+    void deleteListingThrowsWhenMissing() {
+        when(listingRepository.existsById(42L)).thenReturn(false);
+
+        assertThrows(ListingNotFoundException.class, () -> listingService.deleteListing(42L));
+    }
+
+    private static ListingRequest request(
+            SaleTypeEnum saleType, OffsetDateTime auctionEndsAt, String name, String description) {
+        return new ListingRequest(
+                3L, name, description, 12.5, 2, null, ConditionEnum.USED, saleType, auctionEndsAt);
+    }
+
+    private static Product product(Long id, String name) {
+        Product product = new Product();
+        product.setId(id);
+        product.setName(name);
+        return product;
+    }
+
+    private static User user(Long id, String displayName) {
+        User user = new User();
+        user.setId(id);
+        user.setDisplayName(displayName);
+        return user;
+    }
+
+    private static Listing listing(Long id, String name, Product product, User seller) {
+        Listing listing = new Listing();
+        listing.setId(id);
+        listing.setName(name);
+        listing.setProduct(product);
+        listing.setSeller(seller);
+        listing.setCondition(ConditionEnum.USED);
+        listing.setPrice(12.5);
+        listing.setSaleType(SaleTypeEnum.FIXED);
+        return listing;
+    }
+}

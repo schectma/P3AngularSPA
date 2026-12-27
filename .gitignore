@@ -42,3 +42,6 @@ Thumbs.db
 Desktop.ini
 backend\src\main\resources\application.properties
 backend\src\test\resources\application.properties
+
+# Uploads
+**/uploads
