@@ -16,11 +16,16 @@ export class SideBar {
 
     protected readonly isLoggedIn = this.auth.isLoggedIn;
     protected readonly displayName = signal(this.auth.currentUser()?.displayname ?? '');
+    protected readonly isAdmin = this.auth.isAdmin;
 
     protected readonly topLinks = [
         { label: 'Home', path: '/home' },
         { label: 'Create Listing', path: '/create-listing' },
         { label: 'View Listings', path: '/listings'},
+    ];
+
+    protected readonly adminLinks = [
+        { label: 'Manage Catalog', path: '/catalog'},
     ];
 
     protected logout(): void {
