@@ -43,6 +43,7 @@ public class ProductService {
         return saved;
     }
 
+    @Transactional
     public Product updateProduct(Long id, ProductRequest req){
         Product product = productRepository.findById(id)
                             .orElseThrow(() -> new ProductNotFoundException(id));
@@ -56,6 +57,7 @@ public class ProductService {
         return productRepository.saveAndFlush(product);
     }
 
+    @Transactional
     public void deleteProduct(Long id){
         if(!productRepository.existsById(id)){
             throw new ProductNotFoundException(id);

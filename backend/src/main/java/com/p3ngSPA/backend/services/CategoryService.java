@@ -36,6 +36,7 @@ public class CategoryService {
         return saved;
     }
 
+    @Transactional
     public Category updateCategory(Long id, CategoryRequest req){
         Category category = categoryRepository.findById(id)
                             .orElseThrow(() -> new CategoryNotFoundException(id));
@@ -43,6 +44,7 @@ public class CategoryService {
         return categoryRepository.saveAndFlush(category);
     }
 
+    @Transactional
     public void deleteCategory(Long id){
         if(!categoryRepository.existsById(id)){
             throw new CategoryNotFoundException(id);

@@ -44,7 +44,7 @@ public class ProductController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<Product> updatedProductById(@PathVariable Long id, @RequestBody ProductRequest req){
+    public ResponseEntity<Product> updateProductById(@PathVariable Long id, @RequestBody ProductRequest req){
         return ResponseEntity.ok(productService.updateProduct(id, req));
     }
 

@@ -13,5 +13,12 @@ export const routes: Routes = [
       { path: 'create-listing', loadComponent: () => import('./features/create-listing/create-listing').then(m => m.CreateListing)},
         ],
     },
+    {
+    path: '',
+    canActivate: [authGuard, adminGuard],
+    children: [
+      { path: 'catalog', loadComponent: () => import('./features/admin/catalog/catalog').then(m => m.Catalog)},
+        ],
+    },
     { path: '**', redirectTo: 'home' },
 ];
