@@ -92,8 +92,7 @@ public class AuthController {
     }
 
 
-    private UserResponse signIn(String email, String password,
-                                HttpServletRequest req, HttpServletResponse res) {
+    private UserResponse signIn(String email, String password, HttpServletRequest req, HttpServletResponse res) {
         Authentication auth = authManager.authenticate(
                 UsernamePasswordAuthenticationToken.unauthenticated(email, password));
         sessionStrategy.onAuthentication(auth, req, res);
