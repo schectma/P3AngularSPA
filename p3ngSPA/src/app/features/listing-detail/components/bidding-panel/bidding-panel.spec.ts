@@ -61,7 +61,7 @@ describe('BiddingPanel', () => {
 
     component.onSubmit();
 
-    expect(listingApi.placeBid).toHaveBeenCalledWith(7, { userId: 45, price: 12.5 });
+    expect(listingApi.placeBid).toHaveBeenCalledWith(7, { userId: 45, amount: 12.5 });
     expect(emittedListing).toEqual(updatedListing);
     expect(component.submitting()).toBe(false);
   });

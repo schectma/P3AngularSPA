@@ -146,7 +146,7 @@ class ListingControllerTests {
 
         mockMvc.perform(post("/listings/7/bids")
                         .contentType("application/json")
-                        .content("{\"userId\":5,\"price\":15.0}"))
+                                .content("{\"userId\":5,\"amount\":15.0}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(7))
                 .andExpect(jsonPath("$.name").value("Auction listing"));

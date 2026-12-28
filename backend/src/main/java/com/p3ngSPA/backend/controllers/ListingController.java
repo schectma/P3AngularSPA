@@ -108,6 +108,6 @@ public class ListingController {
     public ResponseEntity<ListingSummary> placeBid(
             @PathVariable Long id,
             @Valid @RequestBody BidRequest req) {
-        return ResponseEntity.ok(listingService.placeBid(id, req.userId(), req.price()));
+        return ResponseEntity.ok(listingService.placeBid(id, req.userId(), req.amount()));
     }
 }
