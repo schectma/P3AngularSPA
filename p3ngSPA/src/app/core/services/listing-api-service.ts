@@ -6,7 +6,7 @@ import { Category, CategoryRequest } from '../models/category.model';
 import { BidRequest, ListingDetail, ListingFilters, ListingRequest, ListingSummary, SpringPage } from '../models/listing.model';
 import { Product, ProductRequest } from '../models/product.model';
 
-const API_BASE_URL = 'http://localhost:8080';
+const API_BASE_URL = 'http://localhost:8080/api';
 
 @Service()
 export class ListingApiService {
