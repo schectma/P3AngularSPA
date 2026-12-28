@@ -34,7 +34,6 @@ describe('BiddingPanel', () => {
     fixture = TestBed.createComponent(BiddingPanel);
     fixture.componentRef.setInput('listingId', 7);
     fixture.componentRef.setInput('currentPrice', 10);
-    fixture.componentRef.setInput('currentUserId', 45);
     component = fixture.componentInstance;
     fixture.detectChanges();
     await fixture.whenStable();
@@ -61,7 +60,7 @@ describe('BiddingPanel', () => {
 
     component.onSubmit();
 
-    expect(listingApi.placeBid).toHaveBeenCalledWith(7, { userId: 45, amount: 12.5 });
+    expect(listingApi.placeBid).toHaveBeenCalledWith(7, { amount: 12.5 });
     expect(emittedListing).toEqual(updatedListing);
     expect(component.submitting()).toBe(false);
   });

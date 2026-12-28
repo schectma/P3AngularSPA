@@ -18,7 +18,6 @@ export class BiddingPanel {
   readonly listingId = input.required<number>();
   readonly currentPrice = input.required<number>();
   readonly active = input<boolean>(true);
-  readonly currentUserId = input<number>(1);
 
   readonly bidPlaced = output<ListingSummary>();
   readonly closed = output<void>();
@@ -35,7 +34,6 @@ export class BiddingPanel {
   });
 
   constructor() {
-    console.log(this.currentUserId());
     effect(() => {
       const minBid = Number((this.currentPrice() + 1).toFixed(2));
       this.bidForm.controls.price.setValue(minBid, { emitEvent: false });
@@ -58,7 +56,6 @@ export class BiddingPanel {
     }
 
     const payload: BidRequest = {
-      userId: this.currentUserId(),
       amount: price,
     };
 

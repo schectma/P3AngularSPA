@@ -67,7 +67,6 @@
         [listingId]="item.id"
         [currentPrice]="item.price"
         [active]="item.active"
-        [currentUserId]="currentUserId()"
         (bidPlaced)="onBidPlaced($event)"
         (closed)="bidPanelOpen.set(false)"
       />
