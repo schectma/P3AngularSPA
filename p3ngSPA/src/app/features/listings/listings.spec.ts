@@ -120,7 +120,7 @@ describe('Listings with a search query parameter', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            snapshot: { queryParamMap: convertToParamMap({ query: '  camera  ' }) },
+            snapshot: { queryParamMap: convertToParamMap({ 'search-query': '  camera  ' }) },
           },
         },
       ],
