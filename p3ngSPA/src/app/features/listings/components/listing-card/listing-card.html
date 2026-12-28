@@ -1,0 +1,44 @@
+<a
+  [routerLink]="['/listings', listing().id]"
+  class="group flex flex-col overflow-hidden border-2 border-border bg-card shadow-[var(--shadow-md)] transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px]"
+>
+  <div class="relative aspect-[4/3] w-full overflow-hidden border-b-2 border-border bg-muted">
+    @if (imageUrl(); as src) {
+      <img
+        [src]="src"
+        [alt]="listing().name"
+        class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+      />
+    } @else {
+      <div class="flex h-full w-full items-center justify-center font-mono text-xs uppercase text-muted-foreground">
+        No Image
+      </div>
+    }
+
+    <span
+      class="absolute right-2.5 top-2.5 border-2 border-border bg-accent px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-accent-foreground shadow-[var(--shadow-2xs)]"
+    >
+      {{ listing().saleType === 'auction' ? 'Auction' : 'Buy It Now' }}
+    </span>
+  </div>
+
+  <div class="flex flex-1 flex-col justify-between gap-3 p-4">
+    <div>
+      <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        {{ listing().productName }} · {{ formattedCondition() }}
+      </p>
+      <h2 class="mt-1 line-clamp-2 text-base font-extrabold leading-snug text-foreground">
+        {{ listing().name }}
+      </h2>
+    </div>
+
+    <div class="flex items-baseline justify-between border-t-2 border-border pt-2.5">
+      <span class="font-mono text-[10px] font-bold uppercase text-muted-foreground">
+        {{ listing().saleType === 'auction' ? 'Current Bid' : 'Price' }}
+      </span>
+      <span class="font-mono text-lg font-extrabold text-primary">
+        ${{ listing().price | number:'1.2-2' }}
+      </span>
+    </div>
+  </div>
+</a>

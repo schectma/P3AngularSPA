@@ -5,6 +5,7 @@ import java.time.ZoneOffset;
 
 import org.springframework.data.jpa.domain.Specification;
 
+import com.p3ngSPA.backend.models.ConditionEnum;
 import com.p3ngSPA.backend.models.Listing;
 import com.p3ngSPA.backend.models.SaleTypeEnum;
 
@@ -25,9 +26,20 @@ public final class ListingSpecs {
                 saleType == null ? null : cb.equal(root.get("saleType"), saleType);
     }
 
+    public static Specification<Listing> hasCondition(ConditionEnum condition) {
+        return (root, query, cb) ->
+                condition == null ? null : cb.equal(root.get("condition"), condition);
+    }
+
     public static Specification<Listing> hasProductId(Long productId) {
         return (root, query, cb) ->
                 productId == null ? null : cb.equal(root.get("product").get("id"), productId);
+    }
+
+    public static Specification<Listing> hasCategoryId(Long categoryId) {
+        return (root, query, cb) -> categoryId == null
+                ? null
+                : cb.equal(root.get("product").get("category").get("id"), categoryId);
     }
 
     public static Specification<Listing> hasSellerId(Long sellerId) {

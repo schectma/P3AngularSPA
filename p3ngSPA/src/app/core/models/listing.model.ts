@@ -15,6 +15,10 @@ export interface ListingRequest {
   auctionEndsAt?: string | null;
 }
 
+export interface BidRequest {
+  amount: number;
+}
+
 export interface ListingSummary {
   id: number;
   name: string;
@@ -45,11 +49,13 @@ export interface ListingDetail {
 
 export interface ListingFilters {
   productId?: number;
+  categoryId?: number;
   sellerId?: number;
   minPrice?: number;
   maxPrice?: number;
   query?: string;
   saleType?: SaleType;
+  condition?: ListingCondition;
   page?: number;
   size?: number;
   sort?: string | string[];

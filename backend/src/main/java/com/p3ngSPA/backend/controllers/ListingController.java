@@ -13,6 +13,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,8 +28,10 @@ import org.springframework.web.multipart.MultipartFile;
 import com.p3ngSPA.backend.dto.BidRequest;
 import com.p3ngSPA.backend.dto.ListingRequest;
 import com.p3ngSPA.backend.dto.ListingSummary;
+import com.p3ngSPA.backend.models.ConditionEnum;
 import com.p3ngSPA.backend.models.Listing;
 import com.p3ngSPA.backend.models.SaleTypeEnum;
+import com.p3ngSPA.backend.security.UserDetailsAdapter;
 import com.p3ngSPA.backend.services.ListingService;
 
 import jakarta.validation.Valid;
@@ -46,20 +49,24 @@ public class ListingController {
     @GetMapping
     public ResponseEntity<Page<ListingSummary>> getListings(
         @RequestParam(required = false) Long productId,
+        @RequestParam(required = false) Long categoryId,
         @RequestParam(required = false) Long sellerId,
         @RequestParam(required = false) Double minPrice,
         @RequestParam(required = false) Double maxPrice,
         @RequestParam(required = false) String query,
         @RequestParam(required = false) SaleTypeEnum saleType,
+        @RequestParam(required = false) ConditionEnum condition,
         @ParameterObject @PageableDefault(size = 20, sort = "id") Pageable pageable) {
         return ResponseEntity.ok(
-                listingService.findListings(productId, sellerId, minPrice, maxPrice, query, saleType, pageable));
+                listingService.findListings(
+                        productId, categoryId, sellerId, minPrice, maxPrice, query, saleType, condition, pageable));
     }
 
     //throws 400 bad request if NewListingRequest validation fails
     @PostMapping
-    public ResponseEntity<ListingSummary> createListing(@Valid @RequestBody ListingRequest req, @RequestParam Long sellerId){
-        ListingSummary saved = listingService.createNewListing(req, sellerId);
+    public ResponseEntity<ListingSummary> createListing(@Valid @RequestBody ListingRequest req, 
+                                                        @AuthenticationPrincipal UserDetailsAdapter userDetails){
+        ListingSummary saved = listingService.createNewListing(req, userDetails.getId());
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
@@ -69,13 +76,16 @@ public class ListingController {
     }
     
     @PutMapping("/{id}")
-    public ResponseEntity<ListingSummary> replaceListingById(@PathVariable Long id, @Valid @RequestBody ListingRequest req) {
-        return ResponseEntity.ok(listingService.replaceListing(id, req));
+    public ResponseEntity<ListingSummary> replaceListingById(@PathVariable Long id, 
+                                                            @Valid @RequestBody ListingRequest req,
+                                                            @AuthenticationPrincipal UserDetailsAdapter userDetails){
+        return ResponseEntity.ok(listingService.replaceListing(id, req, userDetails.getId()));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteListing(@PathVariable Long id){
-        listingService.deleteListing(id);
+    public ResponseEntity<Void> deleteListing(@PathVariable Long id, 
+                                            @AuthenticationPrincipal UserDetailsAdapter userDetails){
+        listingService.deleteListing(id, userDetails.getId());
         return ResponseEntity.noContent().build(); 
     }
 
@@ -103,7 +113,8 @@ public class ListingController {
     @PostMapping("/{id}/bids")
     public ResponseEntity<ListingSummary> placeBid(
             @PathVariable Long id,
-            @Valid @RequestBody BidRequest req) {
-        return ResponseEntity.ok(listingService.placeBid(id, req.userId(), req.price()));
+            @Valid @RequestBody BidRequest req,
+            @AuthenticationPrincipal UserDetailsAdapter userDetails){
+        return ResponseEntity.ok(listingService.placeBid(id, userDetails.getId(), req.amount()));
     }
 }
