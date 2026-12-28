@@ -27,6 +27,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.p3ngSPA.backend.dto.BidRequest;
 import com.p3ngSPA.backend.dto.ListingRequest;
 import com.p3ngSPA.backend.dto.ListingSummary;
+import com.p3ngSPA.backend.models.ConditionEnum;
 import com.p3ngSPA.backend.models.Listing;
 import com.p3ngSPA.backend.models.SaleTypeEnum;
 import com.p3ngSPA.backend.services.ListingService;
@@ -46,14 +47,17 @@ public class ListingController {
     @GetMapping
     public ResponseEntity<Page<ListingSummary>> getListings(
         @RequestParam(required = false) Long productId,
+        @RequestParam(required = false) Long categoryId,
         @RequestParam(required = false) Long sellerId,
         @RequestParam(required = false) Double minPrice,
         @RequestParam(required = false) Double maxPrice,
         @RequestParam(required = false) String query,
         @RequestParam(required = false) SaleTypeEnum saleType,
+        @RequestParam(required = false) ConditionEnum condition,
         @ParameterObject @PageableDefault(size = 20, sort = "id") Pageable pageable) {
         return ResponseEntity.ok(
-                listingService.findListings(productId, sellerId, minPrice, maxPrice, query, saleType, pageable));
+                listingService.findListings(
+                        productId, categoryId, sellerId, minPrice, maxPrice, query, saleType, condition, pageable));
     }
 
     //throws 400 bad request if NewListingRequest validation fails

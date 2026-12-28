@@ -59,31 +59,37 @@ class ListingControllerTests {
         Page<ListingSummary> results = new PageImpl<>(List.of(summary), PageRequest.of(0, 20), 1);
         when(listingService.findListings(
                 org.mockito.ArgumentMatchers.eq(3L),
+                org.mockito.ArgumentMatchers.eq(2L),
                 org.mockito.ArgumentMatchers.eq(4L),
                 org.mockito.ArgumentMatchers.eq(2.0),
                 org.mockito.ArgumentMatchers.eq(30.0),
                 org.mockito.ArgumentMatchers.eq("book"),
                 org.mockito.ArgumentMatchers.eq(SaleTypeEnum.FIXED),
+                org.mockito.ArgumentMatchers.eq(ConditionEnum.USED),
                 any(Pageable.class))).thenReturn(results);
 
         mockMvc.perform(get("/listings")
                         .param("productId", "3")
+                        .param("categoryId", "2")
                         .param("sellerId", "4")
                         .param("minPrice", "2")
                         .param("maxPrice", "30")
                         .param("query", "book")
-                        .param("saleType", "FIXED"))
+                        .param("saleType", "FIXED")
+                        .param("condition", "USED"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].id").value(7))
                 .andExpect(jsonPath("$.content[0].name").value("Used book"));
 
         verify(listingService).findListings(
                 org.mockito.ArgumentMatchers.eq(3L),
+                org.mockito.ArgumentMatchers.eq(2L),
                 org.mockito.ArgumentMatchers.eq(4L),
                 org.mockito.ArgumentMatchers.eq(2.0),
                 org.mockito.ArgumentMatchers.eq(30.0),
                 org.mockito.ArgumentMatchers.eq("book"),
                 org.mockito.ArgumentMatchers.eq(SaleTypeEnum.FIXED),
+                org.mockito.ArgumentMatchers.eq(ConditionEnum.USED),
                 any(Pageable.class));
     }
 

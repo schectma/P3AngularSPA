@@ -17,6 +17,7 @@ import com.p3ngSPA.backend.exception.InvalidAuctionEndTimeException;
 import com.p3ngSPA.backend.exception.ListingNotFoundException;
 import com.p3ngSPA.backend.exception.ProductNotFoundException;
 import com.p3ngSPA.backend.exception.UserNotFoundException;
+import com.p3ngSPA.backend.models.ConditionEnum;
 import com.p3ngSPA.backend.models.Listing;
 import com.p3ngSPA.backend.models.Product;
 import com.p3ngSPA.backend.models.SaleTypeEnum;
@@ -39,20 +40,24 @@ public class ListingService {
 
     public Page<ListingSummary> findListings(
             Long productId,
+            Long categoryId,
             Long sellerId,
             Double minPrice,
             Double maxPrice,
             String query,
             SaleTypeEnum saleType,
+            ConditionEnum condition,
             Pageable pageable) {
 
         Specification<Listing> spec = Specification.where(ListingSpecs.isActive())
                 .and(ListingSpecs.hasProductId(productId))
+                .and(ListingSpecs.hasCategoryId(categoryId))
                 .and(ListingSpecs.hasSellerId(sellerId))
                 .and(ListingSpecs.minPrice(minPrice))
                 .and(ListingSpecs.maxPrice(maxPrice))
                 .and(ListingSpecs.nameContains(query))
-                .and(ListingSpecs.hasSaleType(saleType));
+                .and(ListingSpecs.hasSaleType(saleType))
+                .and(ListingSpecs.hasCondition(condition));
 
         return listingRepository.findAll(spec, pageable)
                 .map(this::toSummaryDto);
@@ -65,7 +70,7 @@ public class ListingService {
                 listing.getCondition(),
                 listing.getPrice(),
                 listing.getProduct().getName(),
-                listing.getSeller().getDisplayName(),
+                listing.getImageUrl(),
                 listing.getSaleType()
         );
     }

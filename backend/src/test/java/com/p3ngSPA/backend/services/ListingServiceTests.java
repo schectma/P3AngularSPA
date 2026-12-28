@@ -63,7 +63,8 @@ class ListingServiceTests {
                 .thenReturn(new PageImpl<>(List.of(listing), pageable, 1));
 
         Page<ListingSummary> results = listingService.findListings(
-                3L, 4L, 1.0, 20.0, "book", SaleTypeEnum.FIXED, pageable);
+                3L, 2L, 4L, 1.0, 20.0, "book",
+                SaleTypeEnum.FIXED, ConditionEnum.USED, pageable);
 
         assertEquals(1, results.getTotalElements());
         assertEquals(7L, results.getContent().get(0).getId());
