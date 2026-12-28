@@ -1,10 +1,30 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../core/services/auth-service';
 
+
+// placeholder sidebar component for testing end to end authentication. Not really meant to be used but you're welcome to add to it.
 @Component({
-  imports: [],
-  selector: 'app-side-bar',
-  styleUrl: './side-bar.css',
-  templateUrl: './side-bar.html',
+    imports: [RouterLink, RouterLinkActive],
+    selector: 'app-side-bar',
+    styleUrl: './side-bar.css',
+    templateUrl: './side-bar.html',
 })
 export class SideBar {
+    private readonly auth = inject(AuthService);
+    private readonly router = inject(Router);
+
+    protected readonly isLoggedIn = this.auth.isLoggedIn;
+    protected readonly displayName = signal(this.auth.currentUser()?.displayname ?? '');
+
+    protected readonly topLinks = [
+        { label: 'Home', path: '/home' },
+        { label: 'Create Listing', path: '/create-listing' },
+    ];
+
+    protected logout(): void {
+        this.auth.logout();
+        this.auth.clearSession();
+        this.router.navigateByUrl('/home');
+    }
 }

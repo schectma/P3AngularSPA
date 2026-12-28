@@ -1,1 +1,62 @@
-<p>side-bar works!</p>
+<aside class="flex h-screen w-64 shrink-0 flex-col border-r-2 border-border bg-card p-4">
+
+    <div class="mb-8">
+        <h2 class="mb-6 font-mono text-xl font-bold uppercase">
+            RETROVAULT
+        </h2>
+
+        <nav class="flex flex-col gap-2">
+            @for (link of topLinks; track link.path) {
+                <a
+                    [routerLink]="link.path"
+                    routerLinkActive="bg-accent hover:bg-accent text-accent-foreground"
+                    [routerLinkActiveOptions]="{ exact: true }"
+                    class="border-2 border-transparent px-3 py-2 font-mono text-sm font-bold uppercase hover:border-border hover:opacity-90"
+                    
+                >
+                    {{ link.label }}
+                </a>
+            }
+        </nav>
+    </div>
+
+    <div class="mt-auto border-t-2 border-border pt-4">
+
+        @if (isLoggedIn()) {
+            <div class="flex flex-col gap-3">
+
+                <div class="flex items-center gap-3">
+                    <div class="flex size-10 items-center justify-center border-2 border-border bg-muted font-mono font-bold">
+                        {{ displayName().charAt(0).toUpperCase() }}
+                    </div>
+
+                    <div class="min-w-0">
+                        <p class="font-mono text-xs uppercase text-muted-foreground">
+                            Account
+                        </p>
+
+                        <p class="truncate font-bold">
+                            Hi, {{ displayName() }}
+                        </p>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    (click)="logout()"
+                    class="w-full border-2 border-border bg-muted px-3 py-2 text-left font-mono text-sm font-bold uppercase shadow-[3px_3px_0px_0px] shadow-border hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+                >
+                    Logout
+                </button>
+            </div>
+        } @else {
+            <a
+                routerLink="/login"
+                class="block w-full border-2 border-border bg-primary px-3 py-2 text-center font-mono text-sm font-bold uppercase text-primary-foreground shadow-[3px_3px_0px_0px] shadow-border hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+            >
+                Login
+            </a>
+        }
+
+    </div>
+</aside>
