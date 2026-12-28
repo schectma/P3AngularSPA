@@ -10,12 +10,8 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.web.context.SecurityContextRepository;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.*;
@@ -82,9 +78,21 @@ public class AuthController {
                 .body(signIn(email, body.password(), req, res));
     }
 
+    @GetMapping("/user")
+    UserResponse me(@AuthenticationPrincipal UserDetailsAdapter user) {
+        String role = user.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority())) ? "admin" : "user";
+        return new UserResponse(user.getId(), user.getUsername(), user.getDisplayName(), role);
+    }
 
-    private UserResponse signIn(String email, String password,
-                                HttpServletRequest req, HttpServletResponse res) {
+    @GetMapping("/register/email-available")
+    Map<String, Boolean> emailAvailable(@RequestParam String email) {
+        String normalized = email.trim().toLowerCase(Locale.ROOT);
+        return Map.of("available", !users.existsByEmail(normalized));
+    }
+
+
+    private UserResponse signIn(String email, String password, HttpServletRequest req, HttpServletResponse res) {
         Authentication auth = authManager.authenticate(
                 UsernamePasswordAuthenticationToken.unauthenticated(email, password));
         sessionStrategy.onAuthentication(auth, req, res);
