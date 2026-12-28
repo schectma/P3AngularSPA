@@ -17,6 +17,8 @@ import com.p3ngSPA.backend.exception.InvalidAuctionEndTimeException;
 import com.p3ngSPA.backend.exception.ListingNotFoundException;
 import com.p3ngSPA.backend.exception.ProductNotFoundException;
 import com.p3ngSPA.backend.exception.UserNotFoundException;
+import com.p3ngSPA.backend.exception.UserNotMatchSellerException;
+import com.p3ngSPA.backend.models.ConditionEnum;
 import com.p3ngSPA.backend.models.Listing;
 import com.p3ngSPA.backend.models.Product;
 import com.p3ngSPA.backend.models.SaleTypeEnum;
@@ -39,20 +41,24 @@ public class ListingService {
 
     public Page<ListingSummary> findListings(
             Long productId,
+            Long categoryId,
             Long sellerId,
             Double minPrice,
             Double maxPrice,
             String query,
             SaleTypeEnum saleType,
+            ConditionEnum condition,
             Pageable pageable) {
 
         Specification<Listing> spec = Specification.where(ListingSpecs.isActive())
                 .and(ListingSpecs.hasProductId(productId))
+                .and(ListingSpecs.hasCategoryId(categoryId))
                 .and(ListingSpecs.hasSellerId(sellerId))
                 .and(ListingSpecs.minPrice(minPrice))
                 .and(ListingSpecs.maxPrice(maxPrice))
                 .and(ListingSpecs.nameContains(query))
-                .and(ListingSpecs.hasSaleType(saleType));
+                .and(ListingSpecs.hasSaleType(saleType))
+                .and(ListingSpecs.hasCondition(condition));
 
         return listingRepository.findAll(spec, pageable)
                 .map(this::toSummaryDto);
@@ -65,7 +71,7 @@ public class ListingService {
                 listing.getCondition(),
                 listing.getPrice(),
                 listing.getProduct().getName(),
-                listing.getSeller().getDisplayName(),
+                listing.getImageUrl(),
                 listing.getSaleType()
         );
     }
@@ -109,9 +115,12 @@ public class ListingService {
     }
 
     @Transactional
-    public ListingSummary replaceListing(Long id, ListingRequest req){
+    public ListingSummary replaceListing(Long id, ListingRequest req, Long userId){
         Listing listing = listingRepository.findById(id)
             .orElseThrow(() -> new ListingNotFoundException(id));
+        
+        if(listing.getSeller().getId() != userId)
+            throw new UserNotMatchSellerException();
 
         if (req.saleType() == SaleTypeEnum.AUCTION) {
             if (req.auctionEndsAt() == null || !req.auctionEndsAt().isAfter(OffsetDateTime.now(ZoneOffset.UTC))) {
@@ -139,10 +148,11 @@ public class ListingService {
     }
 
     @Transactional
-    public void deleteListing(Long id){
-        if(!listingRepository.existsById(id)){
-            throw new ListingNotFoundException(id);
-        }
+    public void deleteListing(Long id, Long userId){
+        Listing listing = listingRepository.findById(id)
+            .orElseThrow(() -> new ListingNotFoundException(id));
+        if(listing.getSeller().getId() != userId)
+            throw new UserNotMatchSellerException();
         listingRepository.deleteById(id);
     }
 

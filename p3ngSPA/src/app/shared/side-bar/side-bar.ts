@@ -20,6 +20,7 @@ export class SideBar {
     protected readonly topLinks = [
         { label: 'Home', path: '/home' },
         { label: 'Create Listing', path: '/create-listing' },
+        { label: 'View Listings', path: '/listings'},
     ];
 
     protected logout(): void {

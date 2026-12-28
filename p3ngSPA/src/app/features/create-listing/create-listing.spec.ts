@@ -1,8 +1,10 @@
+import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 
+import { AuthService, User } from '../../core/services/auth-service';
 import { ListingApiService } from '../../core/services/listing-api-service';
 import { ListingSummary } from '../../core/models/listing.model';
 import { CreateListing } from './create-listing';
@@ -15,6 +17,7 @@ describe('CreateListing', () => {
     createListing: ReturnType<typeof vi.fn>;
     uploadListingImage: ReturnType<typeof vi.fn>;
   };
+  let authUser: WritableSignal<User | null>;
   let router: { navigate: ReturnType<typeof vi.fn> };
 
   const products = [
@@ -36,11 +39,18 @@ describe('CreateListing', () => {
       createListing: vi.fn(() => of(createdListing)),
       uploadListingImage: vi.fn(() => of({ imageUrl: '/uploads/camera.png' })),
     };
+    authUser = signal<User | null>({
+      id: 9,
+      email: 'seller@example.com',
+      displayname: 'Seller Name',
+      role: 'user',
+    });
     router = { navigate: vi.fn() };
 
     await TestBed.configureTestingModule({
       imports: [CreateListing],
       providers: [
+        { provide: AuthService, useValue: { currentUser: authUser.asReadonly() } },
         { provide: ListingApiService, useValue: listingApi },
         { provide: Router, useValue: router },
       ],
@@ -57,6 +67,10 @@ describe('CreateListing', () => {
     expect(component.products()).toEqual(products);
   });
 
+  it('displays the authenticated seller name', () => {
+    expect(component.sellerName()).toBe('Seller Name');
+  });
+
   it('requires an end time when auction sale type is selected', () => {
     component.form.controls.saleType.setValue('auction');
 
@@ -71,8 +85,7 @@ describe('CreateListing', () => {
     expect(component.form.touched).toBe(true);
   });
 
-  it('submits normalized form values and emits the created listing', () => {
-    fixture.componentRef.setInput('sellerId', 9);
+  it('submits normalized form values and navigates to the created listing', () => {
     component.form.setValue({
       productId: 1,
       name: '  Used camera  ',
@@ -84,9 +97,6 @@ describe('CreateListing', () => {
       saleType: 'fixed',
       auctionEndsAt: '',
     });
-    let emittedListing: ListingSummary | undefined;
-    component.listingCreated.subscribe((listing) => (emittedListing = listing));
-
     component.onSubmit();
 
     expect(listingApi.createListing).toHaveBeenCalledWith(
@@ -100,10 +110,9 @@ describe('CreateListing', () => {
         condition: 'used',
         saleType: 'fixed',
         auctionEndsAt: null,
-      },
-      9
+      }
     );
-    expect(emittedListing).toEqual(createdListing);
+    expect(router.navigate).toHaveBeenCalledWith(['/listings', createdListing.id]);
     expect(component.submitting()).toBe(false);
   });
 });

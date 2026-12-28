@@ -9,6 +9,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -23,6 +24,7 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfAuthenticationStrategy;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
+import org.springframework.web.cors.CorsConfigurationSource;
 
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletResponse;
@@ -69,6 +71,9 @@ public class SecurityConfig {
             // spa() sets up the XSRF-TOKEN cookie / X-XSRF-TOKEN header pattern.
             // The repository is replaced so the cookie path can be "/".
             .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfRepo))
+            //.csrf(csrf -> csrf.disable())
+            //enabling cors
+            .cors(Customizer.withDefaults())
 
             .securityContext(context -> context.securityContextRepository(contextRepo))
 

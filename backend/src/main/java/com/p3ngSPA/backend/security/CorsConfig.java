@@ -36,7 +36,7 @@ public class CorsConfig {
 
         // Allow Get, Post, Put and Delete methods - the standard operations
         // for our simple App
-        corsConfig.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+        corsConfig.setAllowedMethods(List.of("GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"));
 
         // Allow all headers
         corsConfig.setAllowedHeaders(List.of("*"));
