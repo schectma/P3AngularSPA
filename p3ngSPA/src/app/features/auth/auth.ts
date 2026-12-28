@@ -124,7 +124,7 @@ export class Auth {
     this.submitting.set(true);
     try {
       const { email, password } = this.loginForm.getRawValue();
-      const result = await this.auth.login(email.trim(), password);
+      const result = await this.auth.login(email.trim().toLocaleLowerCase(), password);
       if (!result.ok) {
         this.formError.set(result.error ?? 'Login failed.');
         return;
@@ -142,8 +142,8 @@ export class Auth {
     try {
       const { email, displayName, password } = this.registerForm.getRawValue();
       const result = await this.auth.register({
-        email: email.trim(),
-        displayname: displayName.trim(), // the API spells it in lowercase
+        email: email.trim().toLocaleLowerCase(), //case-insensitivity
+        displayname: displayName.trim(),
         password,
       });
       if (!result.ok) {
