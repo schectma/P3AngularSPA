@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.p3ngSPA.backend.dto.ListingSummary;
 import com.p3ngSPA.backend.dto.ListingRequest;
 import com.p3ngSPA.backend.exception.IllegalAuctionEndTimeException;
+import com.p3ngSPA.backend.exception.IllegalBidPriceException;
 import com.p3ngSPA.backend.exception.InvalidAuctionEndTimeException;
 import com.p3ngSPA.backend.exception.ListingNotFoundException;
 import com.p3ngSPA.backend.exception.ProductNotFoundException;
@@ -107,6 +108,7 @@ public class ListingService {
         return toSummaryDto(saved);
     }
 
+    @Transactional
     public ListingSummary replaceListing(Long id, ListingRequest req){
         Listing listing = listingRepository.findById(id)
             .orElseThrow(() -> new ListingNotFoundException(id));
@@ -136,10 +138,44 @@ public class ListingService {
         return toSummaryDto(saved);
     }
 
+    @Transactional
     public void deleteListing(Long id){
         if(!listingRepository.existsById(id)){
             throw new ListingNotFoundException(id);
         }
         listingRepository.deleteById(id);
+    }
+
+    @Transactional
+    public ListingSummary placeBid(Long listingId, Long currentUserId, Double bidPrice) {
+        Listing listing = listingRepository.findById(listingId)
+                .orElseThrow(() -> new ListingNotFoundException(listingId));
+
+        userRepository.findById(currentUserId)
+                .orElseThrow(() -> new UserNotFoundException(currentUserId));
+
+        Long sellerId = listing.getSeller().getId();
+        if (sellerId.equals(currentUserId)) {
+            throw new IllegalStateException("Sellers cannot bid on their own listings");
+        }
+
+        if (!listing.isActive() || listing.getSaleType() != SaleTypeEnum.AUCTION) {
+            throw new IllegalStateException("Listing is not an active auction");
+        }
+
+        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+        if (listing.getAuctionEndsAt() == null || !listing.getAuctionEndsAt().isAfter(now)) {
+            throw new InvalidAuctionEndTimeException();
+        }
+
+        Double currentPrice = listing.getPrice();
+
+        if (bidPrice <= currentPrice) {
+            throw new IllegalBidPriceException(currentPrice);
+        }
+
+        listing.setPrice(bidPrice); 
+        Listing saved = listingRepository.saveAndFlush(listing);
+        return toSummaryDto(saved);
     }
 }

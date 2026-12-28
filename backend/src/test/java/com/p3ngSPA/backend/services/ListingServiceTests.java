@@ -191,6 +191,24 @@ class ListingServiceTests {
         assertThrows(ListingNotFoundException.class, () -> listingService.deleteListing(42L));
     }
 
+    @Test
+    void placeBidUpdatesAuctionPriceAndSavesListing() {
+        Listing auction = listing(7L, "Auction listing", product(3L, "Novel"), user(4L, "seller"));
+        auction.setSaleType(SaleTypeEnum.AUCTION);
+        auction.setAuctionEndsAt(OffsetDateTime.now().plusDays(1));
+        auction.setActive(true);
+        when(listingRepository.findById(7L)).thenReturn(Optional.of(auction));
+        when(userRepository.findById(5L)).thenReturn(Optional.of(user(5L, "bidder")));
+        when(listingRepository.saveAndFlush(auction)).thenReturn(auction);
+
+        ListingSummary result = listingService.placeBid(7L, 5L, 15.0);
+
+        assertEquals(15.0, auction.getPrice());
+        assertEquals(15.0, result.getPrice());
+        assertEquals(SaleTypeEnum.AUCTION, result.getSaleType());
+        verify(listingRepository).saveAndFlush(auction);
+    }
+
     private static ListingRequest request(
             SaleTypeEnum saleType, OffsetDateTime auctionEndsAt, String name, String description) {
         return new ListingRequest(
