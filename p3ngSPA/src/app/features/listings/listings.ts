@@ -4,7 +4,7 @@ import { ListingFilters as ListingFiltersModel, ListingSummary, SpringPage } fro
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { switchMap, map, startWith, catchError, of, finalize } from 'rxjs';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ListingFilters } from './components/listing-filters/listing-filters';
 import { ListingCard } from './components/listing-card/listing-card';
 
@@ -16,8 +16,11 @@ import { ListingCard } from './components/listing-card/listing-card';
 })
 export class Listings {
   private readonly api = inject(ListingApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly initialQuery = this.route.snapshot.queryParamMap.get('search-query')?.trim();
 
   readonly filters = signal<ListingFiltersModel>({
+    ...(this.initialQuery ? { query: this.initialQuery } : {}),
     page: 0,
     size: 20,
   });

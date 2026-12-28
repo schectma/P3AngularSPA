@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 
@@ -88,5 +88,54 @@ describe('Listings', () => {
     component.goToPage(2);
 
     expect(component.filters()).toEqual(currentFilters);
+  });
+});
+
+describe('Listings with a search query parameter', () => {
+  it('initializes the search filter and requests matching listings', async () => {
+    const listingsApi = {
+      getListings: vi.fn(() =>
+        of({
+          content: [],
+          number: 0,
+          size: 20,
+          totalElements: 0,
+          totalPages: 0,
+          numberOfElements: 0,
+          first: true,
+          last: true,
+          empty: true,
+        })
+      ),
+      getCategories: vi.fn(() => of([])),
+      getProducts: vi.fn(() => of([])),
+      resolveAssetUrl: vi.fn(() => null),
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [Listings],
+      providers: [
+        { provide: ListingApiService, useValue: listingsApi },
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { queryParamMap: convertToParamMap({ query: '  camera  ' }) },
+          },
+        },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(Listings);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const searchInput = fixture.nativeElement.querySelector('#searchQuery') as HTMLInputElement;
+
+    expect(listingsApi.getListings).toHaveBeenCalledWith({
+      query: 'camera',
+      page: 0,
+      size: 20,
+    });
+    expect(searchInput.value).toBe('camera');
   });
 });
