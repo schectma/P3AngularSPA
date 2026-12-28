@@ -10,6 +10,7 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.springframework.test.annotation.DirtiesContext;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
@@ -74,11 +75,12 @@ class SecurityConfigTest {
     }
 
     @Test
+    @DirtiesContext(methodMode = DirtiesContext.MethodMode.BEFORE_METHOD)
     void getRequestIssuesCsrfCookieForWholeSite() throws Exception {
         mvc.perform(get("/listings"))
-           .andExpect(cookie().exists("XSRF-TOKEN"))
-           .andExpect(cookie().path("XSRF-TOKEN", "/"))
-           .andExpect(cookie().httpOnly("XSRF-TOKEN", false));
+            .andExpect(cookie().exists("XSRF-TOKEN"))
+            .andExpect(cookie().path("XSRF-TOKEN", "/"))
+            .andExpect(cookie().httpOnly("XSRF-TOKEN", false));
     }
 
     @Test
