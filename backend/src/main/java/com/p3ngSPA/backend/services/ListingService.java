@@ -17,6 +17,7 @@ import com.p3ngSPA.backend.exception.InvalidAuctionEndTimeException;
 import com.p3ngSPA.backend.exception.ListingNotFoundException;
 import com.p3ngSPA.backend.exception.ProductNotFoundException;
 import com.p3ngSPA.backend.exception.UserNotFoundException;
+import com.p3ngSPA.backend.exception.UserNotMatchSellerException;
 import com.p3ngSPA.backend.models.ConditionEnum;
 import com.p3ngSPA.backend.models.Listing;
 import com.p3ngSPA.backend.models.Product;
@@ -114,9 +115,12 @@ public class ListingService {
     }
 
     @Transactional
-    public ListingSummary replaceListing(Long id, ListingRequest req){
+    public ListingSummary replaceListing(Long id, ListingRequest req, Long userId){
         Listing listing = listingRepository.findById(id)
             .orElseThrow(() -> new ListingNotFoundException(id));
+        
+        if(listing.getSeller().getId() != userId)
+            throw new UserNotMatchSellerException();
 
         if (req.saleType() == SaleTypeEnum.AUCTION) {
             if (req.auctionEndsAt() == null || !req.auctionEndsAt().isAfter(OffsetDateTime.now(ZoneOffset.UTC))) {
@@ -144,10 +148,11 @@ public class ListingService {
     }
 
     @Transactional
-    public void deleteListing(Long id){
-        if(!listingRepository.existsById(id)){
-            throw new ListingNotFoundException(id);
-        }
+    public void deleteListing(Long id, Long userId){
+        Listing listing = listingRepository.findById(id)
+            .orElseThrow(() -> new ListingNotFoundException(id));
+        if(listing.getSeller().getId() != userId)
+            throw new UserNotMatchSellerException();
         listingRepository.deleteById(id);
     }
 

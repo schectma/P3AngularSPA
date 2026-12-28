@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -19,6 +20,7 @@ import com.p3ngSPA.backend.exception.InvalidAuctionEndTimeException;
 import com.p3ngSPA.backend.exception.ListingNotFoundException;
 import com.p3ngSPA.backend.exception.ProductNotFoundException;
 import com.p3ngSPA.backend.exception.UserNotFoundException;
+import com.p3ngSPA.backend.exception.UserNotMatchSellerException;
 import com.p3ngSPA.backend.models.ConditionEnum;
 import com.p3ngSPA.backend.models.Listing;
 import com.p3ngSPA.backend.models.Product;
@@ -159,7 +161,7 @@ class ListingServiceTests {
         when(listingRepository.saveAndFlush(existing)).thenReturn(existing);
 
         ListingSummary result = listingService.replaceListing(
-                7L, request(SaleTypeEnum.FIXED, null, "  New listing  ", null));
+                7L, request(SaleTypeEnum.FIXED, null, "  New listing  ", null), 4L);
 
         assertEquals(7L, result.getId());
         assertEquals("New listing", existing.getName());
@@ -173,23 +175,43 @@ class ListingServiceTests {
 
         assertThrows(ListingNotFoundException.class,
                 () -> listingService.replaceListing(
-                        42L, request(SaleTypeEnum.FIXED, null, "Listing", null)));
+                        42L, request(SaleTypeEnum.FIXED, null, "Listing", null), 4L));
     }
 
     @Test
-    void deleteListingDeletesExistingListing() {
-        when(listingRepository.existsById(7L)).thenReturn(true);
+    void replaceListingRejectsDifferentUser() {
+        Listing existing = listing(7L, "Old listing", product(2L, "Old product"), user(4L, "seller"));
+        when(listingRepository.findById(7L)).thenReturn(Optional.of(existing));
 
-        listingService.deleteListing(7L);
+        assertThrows(UserNotMatchSellerException.class, () -> listingService.replaceListing(
+                7L, request(SaleTypeEnum.FIXED, null, "New listing", null), 5L));
+        verify(listingRepository, never()).saveAndFlush(any(Listing.class));
+    }
+
+    @Test
+    void deleteListingDeletesExistingListingOwnedByUser() {
+        Listing existing = listing(7L, "Used book", product(3L, "Novel"), user(4L, "seller"));
+        when(listingRepository.findById(7L)).thenReturn(Optional.of(existing));
+
+        listingService.deleteListing(7L, 4L);
 
         verify(listingRepository).deleteById(7L);
     }
 
     @Test
     void deleteListingThrowsWhenMissing() {
-        when(listingRepository.existsById(42L)).thenReturn(false);
+        when(listingRepository.findById(42L)).thenReturn(Optional.empty());
 
-        assertThrows(ListingNotFoundException.class, () -> listingService.deleteListing(42L));
+        assertThrows(ListingNotFoundException.class, () -> listingService.deleteListing(42L, 4L));
+    }
+
+    @Test
+    void deleteListingRejectsDifferentUser() {
+        Listing existing = listing(7L, "Used book", product(3L, "Novel"), user(4L, "seller"));
+        when(listingRepository.findById(7L)).thenReturn(Optional.of(existing));
+
+        assertThrows(UserNotMatchSellerException.class, () -> listingService.deleteListing(7L, 5L));
+        verify(listingRepository, never()).deleteById(7L);
     }
 
     @Test
