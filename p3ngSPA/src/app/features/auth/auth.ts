@@ -42,7 +42,7 @@ export class Auth {
   // wait for a pause in typing, cancels the reset check on change.
   private readonly emailAvailable: AsyncValidatorFn = control =>
     timer(400).pipe(
-      switchMap(() => this.auth.emailAvailable(control.value.trim())),
+      switchMap(() => this.auth.emailAvailable(control.value.trim().toLocaleLowerCase())),
       map(available => (available ? null : { emailTaken: true })),
       // If the check itself fails, let the server decide at submit time.
       catchError(() => of(null)),
@@ -124,7 +124,7 @@ export class Auth {
     this.submitting.set(true);
     try {
       const { email, password } = this.loginForm.getRawValue();
-      const result = await this.auth.login(email.trim(), password);
+      const result = await this.auth.login(email.trim().toLocaleLowerCase(), password);
       if (!result.ok) {
         this.formError.set(result.error ?? 'Login failed.');
         return;
@@ -142,7 +142,7 @@ export class Auth {
     try {
       const { email, displayName, password } = this.registerForm.getRawValue();
       const result = await this.auth.register({
-        email: email.trim(),
+        email: email.trim().toLocaleLowerCase(),
         displayname: displayName.trim(), // the API spells it in lowercase
         password,
       });
