@@ -7,6 +7,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Product } from '../../core/models/product.model';
 import { finalize, switchMap } from 'rxjs';
 import { CommonModule } from '@angular/common';
+import { AuthService } from '../../core/services/auth-service';
 
 @Component({
   imports: [CommonModule, ReactiveFormsModule],
@@ -16,10 +17,11 @@ import { CommonModule } from '@angular/common';
 })  
 export class CreateListing {
   private readonly api = inject(ListingApiService);
+  private readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
 
-  readonly sellerId = signal(1); //input<number>(1);
+  readonly sellerName = computed(() => this.auth.currentUser()?.displayname ?? 'Seller');
 
   readonly products = toSignal(this.api.getProducts(), { initialValue: [] as Product[] });
   readonly submitting = signal(false);
@@ -148,12 +150,11 @@ export class CreateListing {
       ? this.api.uploadListingImage(file).pipe(
           switchMap(({ imageUrl }) => {
             this.form.controls.imageUrl.setValue(imageUrl);
-            return this.api.createListing(buildRequest(imageUrl), this.sellerId());
+            return this.api.createListing(buildRequest(imageUrl));
           })
         )
       : this.api.createListing(
-          buildRequest(raw.imageUrl.trim() ? raw.imageUrl.trim() : null),
-          this.sellerId()
+          buildRequest(raw.imageUrl.trim() ? raw.imageUrl.trim() : null)
         );
 
     request$.pipe(finalize(() => this.submitting.set(false))).subscribe({

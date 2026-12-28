@@ -6,7 +6,7 @@ import { Category, CategoryRequest } from '../models/category.model';
 import { BidRequest, ListingDetail, ListingFilters, ListingRequest, ListingSummary, SpringPage } from '../models/listing.model';
 import { Product, ProductRequest } from '../models/product.model';
 
-const API_BASE_URL = 'http://localhost:8080/api';
+const API_BASE_URL = '/api';
 
 @Service()
 export class ListingApiService {
@@ -76,9 +76,8 @@ export class ListingApiService {
     return this.http.get<ListingDetail>(`${API_BASE_URL}/listings/${id}`);
   }
 
-  createListing(request: ListingRequest, sellerId: number): Observable<ListingSummary> {
-    const params = new HttpParams().set('sellerId', sellerId);
-    return this.http.post<ListingSummary>(`${API_BASE_URL}/listings`, request, { params });
+  createListing(request: ListingRequest): Observable<ListingSummary> {
+    return this.http.post<ListingSummary>(`${API_BASE_URL}/listings`, request);
   }
 
   replaceListing(id: number, request: ListingRequest): Observable<ListingSummary> {

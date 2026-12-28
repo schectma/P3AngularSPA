@@ -22,7 +22,7 @@ describe('ListingApiService', () => {
   it('requests categories under the backend context path', () => {
     service.getCategories().subscribe();
 
-    const request = httpTestingController.expectOne('http://localhost:8080/api/categories');
+    const request = httpTestingController.expectOne('/api/categories');
     expect(request.request.method).toBe('GET');
     request.flush([]);
   });

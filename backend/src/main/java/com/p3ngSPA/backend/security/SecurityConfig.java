@@ -71,7 +71,7 @@ public class SecurityConfig {
             // spa() sets up the XSRF-TOKEN cookie / X-XSRF-TOKEN header pattern.
             // The repository is replaced so the cookie path can be "/".
             .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfRepo))
-
+            //.csrf(csrf -> csrf.disable())
             //enabling cors
             .cors(Customizer.withDefaults())
 
