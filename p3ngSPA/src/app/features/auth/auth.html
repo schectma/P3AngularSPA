@@ -1,0 +1,272 @@
+<section class="flex min-h-screen items-center justify-center bg-background px-4 py-12">
+  <div class="w-full max-w-md">
+
+    <!-- Header -->
+    <header class="mb-6 text-center">
+      <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-foreground">
+        Welcome
+      </h1>
+      <p class="mt-2 text-sm text-muted-foreground">
+        Sign in or create an account to continue.
+      </p>
+    </header>
+
+    <!-- Auth Card -->
+    <div class="border-2 border-border bg-card shadow-lg">
+
+      <!-- Tabs -->
+      <div class="grid grid-cols-2 border-b-2 border-border">
+
+        <button
+          type="button"
+          role="tab"
+          id="tab-login"
+          aria-controls="panel-login"
+          [attr.aria-selected]="mode() === 'login'"
+          (click)="setMode('login')"
+          class="border-r-2 border-border px-4 py-4 font-mono text-sm font-bold uppercase tracking-wider transition-colors"
+          [class]="mode() === 'login'
+            ? 'bg-primary text-primary-foreground'
+            : 'bg-muted text-muted-foreground hover:opacity-70'">
+          Log in
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          id="tab-register"
+          aria-controls="panel-register"
+          [attr.aria-selected]="mode() === 'register'"
+          (click)="setMode('register')"
+          class="border-r-2 border-border px-4 py-4 font-mono text-sm font-bold uppercase tracking-wider transition-colors"
+          [class]="mode() === 'register'
+            ? 'bg-primary text-primary-foreground'
+            : 'bg-muted text-muted-foreground hover:opacity-70'">
+          Register
+        </button>
+
+      </div>
+
+      <div class="p-6 sm:p-8">
+
+        
+        @if (mode() === 'login') {
+          <!-- Login panel -->
+          <div class="mb-6">
+            <h2 class="text-xl font-bold text-foreground">Sign In</h2>
+            <p class="mt-1 text-sm text-muted-foreground">
+              Welcome back. Enter your credentials below.
+            </p>
+          </div>
+
+          <form [formGroup]="loginForm" (ngSubmit)="submitLogin()" novalidate class="space-y-5">
+            <!-- Email -->
+            <div>
+              <label
+                for="loginEmail" class="mb-1.5 block text-sm font-semibold text-foreground">
+                Email Address
+              </label>
+              <input
+                id="loginEmail"
+                type="email"
+                formControlName="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                class="w-full border-2 border-border bg-input px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"/>
+            </div>
+
+            <!-- Password -->
+            <div>
+              <label for="loginPassword" class="mb-1.5 block text-sm font-semibold text-foreground">Password</label>
+              <div class="relative">
+              <input
+                id="loginPassword"
+                [type]="isPasswordVisible('loginPassword') ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                class="w-full border-2 border-border bg-input px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"/>
+              <button
+                type="button"
+                (click)="togglePassword('loginPassword')"
+                [attr.aria-label]="isPasswordVisible('loginPassword') ? 'Hide password' : 'Show password'"
+                [attr.aria-pressed]="isPasswordVisible('loginPassword')"
+                class="absolute inset-y-0 right-0 flex items-center px-3 text-text-200 hover:text-text-100">
+                @if (isPasswordVisible('loginPassword')) {
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 2L22 22" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M6.71277 6.7226C3.66479 8.79527 2 12 2 12C2 12 5.63636 19 12 19C14.0503 19 15.8174 18.2734 17.2711 17.2884M11 5.05822C11.3254 5.02013 11.6588 5 12 5C18.3636 5 22 12 22 12C22 12 21.3082 13.3317 20 14.8335" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M14 14.2362C13.4692 14.7112 12.7684 15.0001 12 15.0001C10.3431 15.0001 9 13.657 9 12.0001C9 11.1764 9.33193 10.4303 9.86932 9.88818" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                } @else {
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M1 12C1 12 5 20 12 20C19 20 23 12 23 12" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                }
+              </button>
+              </div>
+            </div>
+
+            @if (formError()) {
+              <div
+                role="alert"
+                class="border-2 border-border bg-destructive p-3 text-sm font-medium text-destructive-foreground shadow-[var(--shadow-xs)]"
+              >
+                {{ formError() }}
+              </div>
+            }
+
+            <!-- Submit -->
+            <button
+              type="submit"
+              [disabled]="loginForm.invalid || submitting()"
+              class="w-full border-2 border-border bg-secondary px-5 py-3 text-sm font-bold uppercase tracking-wider text-secondary-foreground shadow-[var(--shadow-sm)] transition-transform active:translate-x-[2px] active:translate-y-[2px] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {{ submitting() ? 'Signing In...' : 'Sign In' }}
+            </button>
+
+          </form>
+
+        } @else {
+
+          <!-- Register panel -->
+
+          <div class="mb-6">
+            <h2 class="text-xl font-bold text-foreground">Create Account</h2>
+            <p class="mt-1 text-sm text-muted-foreground">
+              Join the marketplace and get started.
+            </p>
+          </div>
+
+          <form [formGroup]="registerForm" (ngSubmit)="submitRegister()" novalidate class="space-y-4">
+            <!-- Email -->
+            <div>
+              <label for="registerEmail" class="mb-1.5 block text-sm font-semibold text-foreground">Email Address <span class="text-destructive">*</span></label>
+              <input
+                id="registerEmail"
+                type="email"
+                formControlName="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                [attr.aria-invalid]="errorFor('email') ? 'true' : null"
+                [attr.aria-describedby]="errorFor('email') ? 'register-username-error' : null"
+                class="w-full border-2 border-border bg-input px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"/>
+            </div>
+            @if (errorFor('email'); as msg) {
+                <p id="registerEmailError" class="mt-1 font-mono text-xs text-destructive dark:text-red-400">{{ msg }}</p>
+            }
+
+            <!-- Display Name -->
+            <div>
+              <label for="displayName" class="mb-1.5 block text-sm font-semibold text-foreground">Display Name <span class="text-destructive">*</span></label>
+              <input
+                id="displayName"
+                type="text"
+                formControlName="displayName"
+                autocomplete="nickname"
+                placeholder="Enter your Display Name"
+                class="w-full border-2 border-border bg-input px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"/>
+            </div>
+            @if (errorFor('displayName'); as msg) {
+                <p id="registerDisplaynameError" class="mt-1 font-mono text-xs text-destructive dark:text-red-400">{{ msg }}</p>
+            }
+
+            <!-- Password -->
+            <div>
+              <label for="registerPassword" class="mb-1.5 block text-sm font-semibold text-foreground">Password <span class="text-destructive">*</span></label>
+              <div class="relative">
+              <input
+                id="registerPassword"
+                [type]="isPasswordVisible('registerPassword') ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="new-password"
+                placeholder="Minimum 8 characters"
+                class="w-full border-2 border-border bg-input px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"/>
+              <button
+                type="button"
+                (click)="togglePassword('registerPassword')"
+                [attr.aria-label]="isPasswordVisible('registerPassword') ? 'Hide password' : 'Show password'"
+                [attr.aria-pressed]="isPasswordVisible('registerPassword')"
+                class="absolute inset-y-0 right-0 flex items-center px-3 text-text-200 hover:text-text-100">
+                @if (isPasswordVisible('registerPassword')) {
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 2L22 22" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M6.71277 6.7226C3.66479 8.79527 2 12 2 12C2 12 5.63636 19 12 19C14.0503 19 15.8174 18.2734 17.2711 17.2884M11 5.05822C11.3254 5.02013 11.6588 5 12 5C18.3636 5 22 12 22 12C22 12 21.3082 13.3317 20 14.8335" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M14 14.2362C13.4692 14.7112 12.7684 15.0001 12 15.0001C10.3431 15.0001 9 13.657 9 12.0001C9 11.1764 9.33193 10.4303 9.86932 9.88818" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                } @else {
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M1 12C1 12 5 20 12 20C19 20 23 12 23 12" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                }
+              </button>
+            </div>
+            </div>
+            @if (errorFor('password'); as msg) {
+                <p id="registerPasswordError" class="mt-1 font-mono text-xs text-destructive dark:text-red-400">{{ msg }}</p>
+            }
+
+            <!-- Repeat Password -->
+            <div>
+              <label for="repeatPassword" class="mb-1.5 block text-sm font-semibold text-foreground">Repeat Password <span class="text-destructive">*</span></label>
+              <div class="relative">
+              <input
+                id="repeatPassword"
+                [type]="isPasswordVisible('repeatPassword') ? 'text' : 'password'"
+                formControlName="repeatPassword"
+                autocomplete="new-password"
+                placeholder="Confirm your password"
+                class="w-full border-2 border-border bg-input px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"/>
+              <button
+                type="button"
+                (click)="togglePassword('repeatPassword')"
+                [attr.aria-label]="isPasswordVisible('repeatPassword') ? 'Hide password' : 'Show password'"
+                [attr.aria-pressed]="isPasswordVisible('repeatPassword')"
+                class="absolute inset-y-0 right-0 flex items-center px-3 text-text-200 hover:text-text-100">
+                @if (isPasswordVisible('repeatPassword')) {
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 2L22 22" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M6.71277 6.7226C3.66479 8.79527 2 12 2 12C2 12 5.63636 19 12 19C14.0503 19 15.8174 18.2734 17.2711 17.2884M11 5.05822C11.3254 5.02013 11.6588 5 12 5C18.3636 5 22 12 22 12C22 12 21.3082 13.3317 20 14.8335" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M14 14.2362C13.4692 14.7112 12.7684 15.0001 12 15.0001C10.3431 15.0001 9 13.657 9 12.0001C9 11.1764 9.33193 10.4303 9.86932 9.88818" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                } @else {
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M1 12C1 12 5 20 12 20C19 20 23 12 23 12" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                }
+              </button>
+              </div>
+            </div>
+            @if (errorFor('repeatPassword'); as msg) {
+                <p id="repeatPasswordError" class="mt-1 font-mono text-xs text-destructive dark:text-red-400">{{ msg }}</p>
+            }
+
+           @if (formError()) {
+              <div
+                role="alert"
+                class="border-2 border-border bg-destructive p-3 text-sm font-medium text-destructive-foreground shadow-[var(--shadow-xs)]">
+              {{ formError() }}
+              </div>
+            }
+            
+            <button
+              type="submit"
+              [disabled]="!registerForm.valid || submitting()"
+              class="w-full border-2 border-border bg-secondary px-5 py-3 text-sm font-bold uppercase tracking-wider text-secondary-foreground shadow-[var(--shadow-sm)] transition-transform active:translate-x-[2px] active:translate-y-[2px] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60">
+              {{ submitting() ? 'Creating Account...' : 'Create Account' }}
+            </button>
+
+          </form>
+
+        }
+
+      </div>
+    </div>
+  </div>
+</section>

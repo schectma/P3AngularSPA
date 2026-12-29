@@ -1,0 +1,47 @@
+<form
+  [formGroup]="bidForm"
+  (ngSubmit)="onSubmit()"
+  class="mb-5 flex flex-col gap-3 border-2 border-border bg-card p-4 shadow-[var(--shadow-md)] sm:flex-row sm:items-end"
+>
+  <div class="flex-1">
+    <label
+      for="bidAmountInput"
+      class="block font-mono text-xs font-bold uppercase text-muted-foreground"
+    >
+      Your Bid (Min ${{ minimumNextBid() | number:'1.2-2' }})
+    </label>
+    <input
+      id="bidAmountInput"
+      type="number"
+      step="0.01"
+      [min]="minimumNextBid()"
+      formControlName="price"
+      class="mt-1.5 w-full border-2 border-border bg-background px-3 py-2 font-mono text-sm font-bold text-foreground focus:outline-none"
+    />
+  </div>
+
+  <div class="flex items-center gap-2">
+    <button
+      type="submit"
+      [disabled]="submitting() || !active()"
+      class="border-2 border-border bg-primary px-5 py-2 font-mono text-xs font-bold uppercase text-primary-foreground shadow-[var(--shadow-2xs)] transition-transform active:translate-x-[2px] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {{ submitting() ? 'Placing Bid...' : 'Confirm Bid' }}
+    </button>
+
+    <button
+      type="button"
+      (click)="closed.emit()"
+      [disabled]="submitting()"
+      class="border-2 border-border bg-muted px-3.5 py-2 font-mono text-xs font-bold uppercase text-foreground shadow-[var(--shadow-2xs)] transition-transform active:translate-x-[2px] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      Cancel
+    </button>
+  </div>
+
+  @if (errorMessage(); as err) {
+    <p role="alert" class="font-mono text-xs font-bold text-destructive sm:self-center">
+      {{ err }}
+    </p>
+  }
+</form>

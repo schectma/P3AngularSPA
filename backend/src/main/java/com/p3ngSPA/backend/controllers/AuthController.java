@@ -1,0 +1,124 @@
+package com.p3ngSPA.backend.controllers;
+import java.util.Locale;
+import java.util.Map;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.security.web.csrf.CsrfToken;
+
+import com.p3ngSPA.backend.repository.UserRepository;
+import com.p3ngSPA.backend.security.UserDetailsAdapter;
+import com.p3ngSPA.backend.models.User;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+@RestController
+public class AuthController {
+    
+    record LoginRequest(@NotBlank String email, @NotBlank String password) {}
+    record RegisterRequest(@NotBlank @Email @Size(max = 254) String email,
+                           @NotBlank @Size(max = 50) String displayname,
+                           @NotBlank @Size(min = 8, max = 72) String password) {}
+    record UserResponse(Long id, String email, String displayname, String role) {}
+
+    private final AuthenticationManager authManager;
+    private final SessionAuthenticationStrategy sessionStrategy;
+    private final SecurityContextRepository contextRepo;
+    private final UserRepository users;
+    private final PasswordEncoder encoder;
+
+    public AuthController(AuthenticationManager authManager,
+                          SessionAuthenticationStrategy sessionStrategy,
+                          SecurityContextRepository contextRepo,
+                          UserRepository users, PasswordEncoder encoder) {
+        this.authManager = authManager;
+        this.sessionStrategy = sessionStrategy;
+        this.contextRepo = contextRepo;
+        this.users = users;
+        this.encoder = encoder;
+    }
+
+    @PostMapping("/login")
+    ResponseEntity<Map<String, UserResponse>> login(@Valid @RequestBody LoginRequest body,
+            HttpServletRequest req, HttpServletResponse res) {
+        return ResponseEntity.ok(Map.of("user", signIn(body.email(), body.password(), req, res)));
+    }
+
+    @PostMapping("/register")
+    ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest body,
+            HttpServletRequest req, HttpServletResponse res) {
+        String email = body.email().trim().toLowerCase(Locale.ROOT);
+        if (users.existsByEmail(email)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already registered");
+        }
+        User user = new User();
+        user.setEmail(email);
+        user.setDisplayName(body.displayname());
+        user.setPasswordHash(encoder.encode(body.password()));
+        users.save(user);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(signIn(email, body.password(), req, res));
+    }
+
+    @GetMapping("/user")
+    UserResponse me(@AuthenticationPrincipal UserDetailsAdapter user) {
+        String role = user.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority())) ? "admin" : "user";
+        return new UserResponse(user.getId(), user.getUsername(), user.getDisplayName(), role);
+    }
+
+    @GetMapping("/register/email-available")
+    Map<String, Boolean> emailAvailable(@RequestParam String email) {
+        String normalized = email.trim().toLowerCase(Locale.ROOT);
+        return Map.of("available", !users.existsByEmail(normalized));
+    }
+
+
+    private UserResponse signIn(String email, String password, HttpServletRequest req, HttpServletResponse res) {
+        Authentication auth = authManager.authenticate(
+                UsernamePasswordAuthenticationToken.unauthenticated(email, password));
+        sessionStrategy.onAuthentication(auth, req, res);
+        CsrfToken csrf = (CsrfToken) req.getAttribute(CsrfToken.class.getName());
+        csrf.getToken();
+
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(auth);
+        SecurityContextHolder.setContext(context);
+        contextRepo.saveContext(context, req, res);
+
+        UserDetailsAdapter user = (UserDetailsAdapter) auth.getPrincipal();
+        String role = auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority())) ? "admin" : "user";
+        return new UserResponse(user.getId(), user.getUsername(), user.getDisplayName(), role);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    ResponseEntity<Map<String, Object>> badCredentials() {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error",
+                Map.of("code", "bad_credentials", "message", "Wrong email or password")));
+    }
+
+
+
+
+
+
+}

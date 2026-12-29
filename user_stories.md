@@ -25,7 +25,6 @@
 - US-15: As an application owner, I want data stored securely within a relational database.
 - US-18: As an application owner, I want to create/edit/delete categories so that sellers can better organize and merchandise their offerings.
 
-
 ---
 
 ## Product Tracking

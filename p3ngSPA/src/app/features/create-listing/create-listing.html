@@ -1,0 +1,314 @@
+<section class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+  <!-- Header -->
+  <header class="mb-6 flex flex-col gap-3 border-2 border-border bg-card p-5 shadow-[var(--shadow-md)] sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <p class="font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+        Seller: {{ sellerName() }}
+      </p>
+      <h1 class="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+        Create New Listing
+      </h1>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button
+        type="button"
+        (click)="onCancel()"
+        class="border-2 border-border bg-muted px-4 py-2 text-sm font-semibold text-foreground shadow-[var(--shadow-2xs)] transition-transform active:translate-x-[2px] active:translate-y-[2px]"
+      >
+        Cancel
+      </button>
+      <button
+        type="submit"
+        form="create-listing-form"
+        [disabled]="submitting()"
+        class="border-2 border-border bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-sm)] transition-transform active:translate-x-[2px] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {{ submitting() ? 'Publishing...' : 'Publish Listing' }}
+      </button>
+    </div>
+  </header>
+
+  @if (errorMessage(); as msg) {
+    <div
+      role="alert"
+      class="mb-6 border-2 border-border bg-destructive p-4 text-sm font-medium text-destructive-foreground shadow-[var(--shadow-sm)]"
+    >
+      {{ msg }}
+    </div>
+  }
+
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+    <!-- Main Form -->
+    <form
+      id="create-listing-form"
+      [formGroup]="form"
+      (ngSubmit)="onSubmit()"
+      novalidate
+      class="space-y-6 lg:col-span-8"
+    >
+      <!-- Catalog & Title -->
+      <fieldset class="space-y-4 border-2 border-border bg-card p-5 shadow-[var(--shadow-sm)]">
+        <legend class="border-2 border-border bg-accent px-2.5 py-0.5 font-mono text-xs font-bold uppercase text-accent-foreground">
+          1. Product &amp; Title
+        </legend>
+
+        <div>
+          <label for="productId" class="mb-1.5 block text-sm font-semibold text-foreground">
+            Catalog Product <span class="text-destructive">*</span>
+          </label>
+          <select
+            id="productId"
+            formControlName="productId"
+            class="w-full border-2 border-border bg-input px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          >
+            <option [value]="0" disabled>Select a product...</option>
+            @for (product of products(); track product.id) {
+              <option [value]="product.id">{{ product.name }} (#{{ product.id }})</option>
+            }
+          </select>
+          @if (hasError('productId', 'min')) {
+            <p class="mt-1 font-mono text-xs text-destructive">Please select a catalog product.</p>
+          }
+        </div>
+
+        <div>
+          <label for="name" class="mb-1.5 block text-sm font-semibold text-foreground">
+            Listing Title <span class="text-destructive">*</span>
+          </label>
+          <input
+            id="name"
+            type="text"
+            formControlName="name"
+            placeholder="e.g., Sony PlayStation 2 - Black"
+            class="w-full border-2 border-border bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          />
+          @if (hasError('name', 'required')) {
+            <p class="mt-1 font-mono text-xs text-destructive">Listing title is required.</p>
+          } @else if (hasError('name', 'minlength')) {
+            <p class="mt-1 font-mono text-xs text-destructive">Use at least 3 characters.</p>
+          }
+        </div>
+
+        <div>
+          <label for="description" class="mb-1.5 block text-sm font-semibold text-foreground">
+            Description
+          </label>
+          <textarea
+            id="description"
+            rows="4"
+            formControlName="description"
+            placeholder="Include defects, accessories, serial notes, or packaging details..."
+            class="w-full border-2 border-border bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          ></textarea>
+        </div>
+      </fieldset>
+
+      <!-- Media -->
+      <fieldset class="space-y-4 border-2 border-border bg-card p-5 shadow-[var(--shadow-sm)]">
+        <legend class="border-2 border-border bg-secondary px-2.5 py-0.5 font-mono text-xs font-bold uppercase text-secondary-foreground">
+            2. Media
+        </legend>
+
+        <div>
+          <label for="listingImageFile" class="mb-1.5 block text-sm font-semibold text-foreground">
+            Upload Image
+          </label>
+          <input
+            #fileInput
+            id="listingImageFile"
+            type="file"
+            accept="image/*"
+            (change)="onFileSelected($event)"
+            class="block w-full border-2 border-border bg-input px-3 py-2 font-mono text-xs text-foreground file:mr-3 file:border-2 file:border-border file:bg-accent file:px-3 file:py-1 file:font-mono file:text-xs file:font-bold file:text-accent-foreground"
+            />
+          @if (selectedFile(); as file) {
+          <div class="mt-2 flex items-center justify-between gap-2 font-mono text-xs text-muted-foreground">
+            <span class="truncate">{{ file.name }} ({{ (file.size / 1024) | number:'1.0-1' }} KB)</span>
+            <button
+            type="button"
+            (click)="clearSelectedFile(fileInput)"
+            class="border border-border bg-muted px-2 py-0.5 text-foreground"
+            >
+            Remove
+            </button>
+          </div>
+          }
+        </div>
+      </fieldset>
+
+      <!-- Condition & Format -->
+      <fieldset class="space-y-5 border-2 border-border bg-card p-5 shadow-[var(--shadow-sm)]">
+        <legend class="border-2 border-border bg-accent px-2.5 py-0.5 font-mono text-xs font-bold uppercase text-accent-foreground">
+          3. Condition &amp; Format
+        </legend>
+
+        <div>
+          <span class="mb-2 block text-sm font-semibold text-foreground">Item Condition</span>
+          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            @for (cond of conditions; track cond.value) {
+              <label
+                class="flex cursor-pointer items-start gap-3 border-2 border-border p-3 transition-colors has-[:checked]:bg-accent has-[:checked]:text-accent-foreground"
+              >
+                <input
+                  type="radio"
+                  formControlName="condition"
+                  [value]="cond.value"
+                  class="mt-1 accent-primary"
+                />
+                <span>
+                  <span class="block text-sm font-bold">{{ cond.label }}</span>
+                  <span class="block text-xs opacity-80">{{ cond.hint }}</span>
+                </span>
+              </label>
+            }
+          </div>
+        </div>
+
+        <div>
+          <span class="mb-2 block text-sm font-semibold text-foreground">Sale Type</span>
+          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            @for (type of saleTypes; track type.value) {
+              <label
+                class="flex cursor-pointer items-start gap-3 border-2 border-border p-3 transition-colors has-[:checked]:bg-secondary has-[:checked]:text-secondary-foreground"
+              >
+                <input
+                  type="radio"
+                  formControlName="saleType"
+                  [value]="type.value"
+                  class="mt-1 accent-primary"
+                />
+                <span>
+                  <span class="block text-sm font-bold">{{ type.label }}</span>
+                  <span class="block text-xs opacity-85">{{ type.hint }}</span>
+                </span>
+              </label>
+            }
+          </div>
+        </div>
+
+        @if (isAuction()) {
+          <div>
+            <label for="auctionEndsAt" class="mb-1.5 block text-sm font-semibold text-foreground">
+              Auction End Time <span class="text-destructive">*</span>
+            </label>
+            <input
+              id="auctionEndsAt"
+              type="datetime-local"
+              formControlName="auctionEndsAt"
+              class="w-full border-2 border-border bg-input px-3 py-2 font-mono text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+            @if (hasError('auctionEndsAt', 'required')) {
+              <p class="mt-1 font-mono text-xs text-destructive">Auction end time is required for auctions.</p>
+            }
+          </div>
+        }
+      </fieldset>
+
+      <!-- Pricing & Inventory -->
+      <fieldset class="space-y-4 border-2 border-border bg-card p-5 shadow-[var(--shadow-sm)]">
+        <legend class="border-2 border-border bg-primary px-2.5 py-0.5 font-mono text-xs font-bold uppercase text-primary-foreground">
+          4. Pricing &amp; Stock
+        </legend>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label for="price" class="mb-1.5 block text-sm font-semibold text-foreground">
+              {{ isAuction() ? 'Starting Bid (USD)' : 'Price (USD)' }} <span class="text-destructive">*</span>
+            </label>
+            <div class="flex border-2 border-border bg-input">
+              <span class="flex items-center border-r-2 border-border bg-muted px-3 font-mono text-sm font-bold text-foreground">
+                $
+              </span>
+              <input
+                id="price"
+                type="number"
+                step="0.01"
+                min="0.01"
+                formControlName="price"
+                class="w-full bg-transparent px-3 py-2 font-mono text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              />
+            </div>
+            @if (hasError('price', 'min') || hasError('price', 'required')) {
+              <p class="mt-1 font-mono text-xs text-destructive">Enter a price of at least $0.01.</p>
+            }
+          </div>
+
+          <div>
+            <label for="stockQuantity" class="mb-1.5 block text-sm font-semibold text-foreground">
+              Stock Quantity <span class="text-destructive">*</span>
+            </label>
+            <input
+              id="stockQuantity"
+              type="number"
+              step="1"
+              min="1"
+              formControlName="stockQuantity"
+              class="w-full border-2 border-border bg-input px-3 py-2 font-mono text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+            @if (hasError('stockQuantity', 'min') || hasError('stockQuantity', 'required')) {
+              <p class="mt-1 font-mono text-xs text-destructive">Quantity must be at least 1.</p>
+            }
+          </div>
+        </div>
+      </fieldset>
+    </form>
+
+    <!-- Live Buyer Preview -->
+    <aside class="lg:col-span-4">
+      <div class="sticky top-6 border-2 border-border bg-card p-5 shadow-[var(--shadow-lg)]">
+        <div class="mb-3 flex items-center justify-between">
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            Live Buyer Preview
+          </span>
+          <span class="border border-border bg-accent px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-accent-foreground">
+            {{ previewValues().saleType === 'auction' ? 'Auction' : 'Buy It Now' }}
+          </span>
+        </div>
+
+        <div class="mb-4 flex aspect-square w-full items-center justify-center overflow-hidden border-2 border-border bg-muted">
+          @if (effectivePreviewImage(); as previewSrc) {
+          <img
+            [src]="previewSrc"
+            [alt]="previewValues().name || 'Listing preview'"
+            class="h-full w-full object-cover"
+          />
+          } @else {
+          <span class="px-4 text-center font-mono text-xs text-muted-foreground">
+            No image selected
+          </span>
+          }
+        </div>
+
+        <h2 class="line-clamp-2 text-lg font-bold text-foreground">
+          {{ previewValues().name || 'Untitled Listing' }}
+        </h2>
+
+        @if (selectedProduct(); as prod) {
+          <p class="mt-1 font-mono text-xs text-muted-foreground">
+            Catalog: {{ prod.name }}
+          </p>
+        }
+
+        <div class="mt-4 flex items-baseline justify-between border-t-2 border-border pt-3">
+          <span class="font-mono text-2xl font-extrabold text-primary">
+            ${{ (previewValues().price ?? 0) | number:'1.2-2' }}
+          </span>
+          <span class="font-mono text-xs text-muted-foreground">
+            {{ previewValues().stockQuantity ?? 0 }} available
+          </span>
+        </div>
+
+        <p class="mt-2 font-mono text-xs uppercase text-foreground">
+          Condition: <span class="font-bold">{{ previewValues().condition }}</span>
+        </p>
+
+        @if (previewValues().description) {
+          <p class="mt-3 line-clamp-3 text-xs text-muted-foreground">
+            {{ previewValues().description }}
+          </p>
+        }
+      </div>
+    </aside>
+  </div>
+</section>
