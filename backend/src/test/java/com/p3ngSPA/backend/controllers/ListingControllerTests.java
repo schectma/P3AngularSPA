@@ -18,6 +18,7 @@ import java.util.List;
 import com.p3ngSPA.backend.dto.BidResponse;
 import com.p3ngSPA.backend.dto.ListingSummary;
 import com.p3ngSPA.backend.exception.GlobalExceptionHandler;
+import com.p3ngSPA.backend.exception.ListingNotFoundException;
 import com.p3ngSPA.backend.models.ConditionEnum;
 import com.p3ngSPA.backend.models.Listing;
 import com.p3ngSPA.backend.models.Product;
@@ -215,4 +216,63 @@ class ListingControllerTests {
 	listing.setActive(true);
 	return listing;
     }
+
+	@Test
+	void getBidsReturnsBidHistory() throws Exception {
+
+		BidResponse higherBid = new BidResponse(
+				11L,
+				7L,
+				6L,
+				120.0,
+				OffsetDateTime.parse("2026-12-29T19:10:00Z")
+		);
+
+		BidResponse lowerBid = new BidResponse(
+				10L,
+				7L,
+				5L,
+				100.0,
+				OffsetDateTime.parse("2026-12-29T19:05:00Z")
+		);
+
+		when(listingService.getBids(7L))
+				.thenReturn(List.of(higherBid, lowerBid));
+
+		mockMvc.perform(get("/listings/7/bids"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.bids.length()").value(2))
+				.andExpect(jsonPath("$.bids[0].bidId").value(11))
+				.andExpect(jsonPath("$.bids[0].amount").value(120.0))
+				.andExpect(jsonPath("$.bids[1].bidId").value(10))
+				.andExpect(jsonPath("$.bids[1].amount").value(100.0));
+
+		verify(listingService).getBids(7L);
+	}
+
+	@Test
+	void getBidsReturnsEmptyArrayWhenNoBidsExist() throws Exception {
+
+		when(listingService.getBids(7L))
+				.thenReturn(List.of());
+
+		mockMvc.perform(get("/listings/7/bids"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.bids").isArray())
+				.andExpect(jsonPath("$.bids.length()").value(0));
+
+		verify(listingService).getBids(7L);
+	}
+
+	@Test
+	void getBidsReturnsNotFoundWhenListingDoesNotExist() throws Exception {
+
+		when(listingService.getBids(99L))
+				.thenThrow(new ListingNotFoundException(99L));
+
+		mockMvc.perform(get("/listings/99/bids"))
+				.andExpect(status().isNotFound());
+
+		verify(listingService).getBids(99L);
+	}
 }
