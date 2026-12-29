@@ -6,7 +6,7 @@
         Seller: {{ sellerName() }}
       </p>
       <h1 class="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-        Create New Listing
+        {{ isEditMode() ? 'Edit Listing #' + editId() : 'Create New Listing' }}
       </h1>
     </div>
 
@@ -14,17 +14,21 @@
       <button
         type="button"
         (click)="onCancel()"
-        class="border-2 border-border bg-muted px-4 py-2 text-sm font-semibold text-foreground shadow-[var(--shadow-2xs)] transition-transform active:translate-x-[2px] active:translate-y-[2px]"
+        class="border-2 cursor-pointer border-border bg-muted px-4 py-2 text-sm font-semibold text-foreground shadow-[var(--shadow-2xs)] transition-transform active:translate-x-[2px] active:translate-y-[2px]"
       >
         Cancel
       </button>
       <button
         type="submit"
         form="create-listing-form"
-        [disabled]="submitting()"
-        class="border-2 border-border bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-sm)] transition-transform active:translate-x-[2px] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-60"
+        [disabled]="submitting() || loadingListing()"
+        class="border-2 cursor-pointer border-border bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-sm)] transition-transform active:translate-x-[2px] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {{ submitting() ? 'Publishing...' : 'Publish Listing' }}
+        {{
+          submitting()
+            ? (isEditMode() ? 'Saving...' : 'Publishing...')
+            : (isEditMode() ? 'Save Changes' : 'Publish Listing')
+        }}
       </button>
     </div>
   </header>

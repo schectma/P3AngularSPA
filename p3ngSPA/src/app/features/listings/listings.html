@@ -9,12 +9,14 @@
       </h1>
     </div>
 
-    <a
-      routerLink="/create-listing"
-      class="border-2 border-border bg-primary px-4 py-2 font-mono text-xs font-bold uppercase text-primary-foreground shadow-[var(--shadow-2xs)] transition-transform active:translate-x-[2px] active:translate-y-[2px]"
-    >
-      + Create Listing
-    </a>
+    @if (isLoggedIn()){
+      <a
+        routerLink="/create-listing"
+        class="border-2 border-border bg-primary px-4 py-2 font-mono text-xs font-bold uppercase text-primary-foreground shadow-[var(--shadow-2xs)] transition-transform active:translate-x-[2px] active:translate-y-[2px]"
+      >
+        + Create Listing
+      </a>
+    }
   </header>
 
   <app-listing-filters
