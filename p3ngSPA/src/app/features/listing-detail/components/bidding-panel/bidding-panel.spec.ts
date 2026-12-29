@@ -19,6 +19,7 @@ describe('BiddingPanel', () => {
     productName: 'Camera',
     imageUrl: null,
     saleType: 'auction',
+    stockQuantity: 2,
   };
 
   beforeEach(async () => {
