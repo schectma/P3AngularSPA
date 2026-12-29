@@ -28,7 +28,6 @@
 
 ## Product Tracking
 - US-16: As a buyer, I want to mark my favorite items so that I can keep track of them.
-- US-17: As a buyer, I want to be notified of price changes to favorited items so that I can plan my budget.
 
 ## Browsing
 - US-E01 As a buyer, I want to browse products so that I can see all of my choices at leisure.
