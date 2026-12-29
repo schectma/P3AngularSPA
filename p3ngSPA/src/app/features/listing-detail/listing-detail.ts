@@ -10,6 +10,7 @@ import type {
   ListingSummary,
 } from '../../core/models/listing.model';
 import { BiddingPanel } from './components/bidding-panel/bidding-panel';
+import { AuthService } from '../../core/services/auth-service';
 
 @Component({
   imports: [CommonModule, RouterLink, BiddingPanel],
@@ -19,8 +20,10 @@ import { BiddingPanel } from './components/bidding-panel/bidding-panel';
 })
 export class ListingDetail {
   private readonly api = inject(ListingApiService);
+  private readonly auth = inject(AuthService)
 
   readonly id = input.required<string | number>();
+  readonly isAdmin = this.auth.isAdmin;
 
   readonly loading = signal(true);
   readonly errorMessage = signal<string | null>(null);
