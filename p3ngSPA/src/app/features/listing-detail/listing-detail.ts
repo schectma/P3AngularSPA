@@ -7,7 +7,7 @@ import { catchError, combineLatest, finalize, of, switchMap, tap } from 'rxjs';
 import { ListingApiService } from '../../core/services/listing-api-service';
 import type {
   ListingDetail as ListingDetailData,
-  ListingSummary,
+  BidResponse,
 } from '../../core/models/listing.model';
 import { BiddingPanel } from './components/bidding-panel/bidding-panel';
 import { AuthService } from '../../core/services/auth-service';
@@ -118,8 +118,8 @@ export class ListingDetail {
     this.bidPanelOpen.update((open) => !open);
   }
 
-  onBidPlaced(updatedSummary: ListingSummary): void {
-    this.bidSuccess.set(`Bid of $${updatedSummary.price.toFixed(2)} placed!`);
+  onBidPlaced(savedBid: BidResponse): void {
+    this.bidSuccess.set(`Bid of $${savedBid.amount.toFixed(2)} placed!`);
     this.bidPanelOpen.set(false);
     this.refreshCounter.update((n) => n + 1);
   }

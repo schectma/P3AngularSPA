@@ -73,3 +73,11 @@ export interface SpringPage<T> {
   last: boolean;
   empty: boolean;
 }
+
+export interface BidResponse {
+  bidId: number;
+  listingId: number;
+  bidderId: number;
+  amount: number;
+  createdAt: string;
+}

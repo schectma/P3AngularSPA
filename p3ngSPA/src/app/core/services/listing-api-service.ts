@@ -3,7 +3,7 @@ import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { Category, CategoryRequest } from '../models/category.model';
-import { BidRequest, ListingDetail, ListingFilters, ListingRequest, ListingSummary, SpringPage } from '../models/listing.model';
+import { BidRequest, BidResponse, ListingDetail, ListingFilters, ListingRequest, ListingSummary, SpringPage } from '../models/listing.model';
 import { Product, ProductRequest } from '../models/product.model';
 
 const API_BASE_URL = '/api';
@@ -88,8 +88,8 @@ export class ListingApiService {
     return this.http.delete<void>(`${API_BASE_URL}/listings/${id}`);
   }
 
-  placeBid(id: number, request: BidRequest): Observable<ListingSummary> {
-    return this.http.post<ListingSummary>(`${API_BASE_URL}/listings/${id}/bids`, request);
+  placeBid(id: number, request: BidRequest): Observable<BidResponse> {
+    return this.http.post<BidResponse>(`${API_BASE_URL}/listings/${id}/bids`, request);
   }
 
   uploadListingImage(file: File): Observable<{ imageUrl: string }> {
