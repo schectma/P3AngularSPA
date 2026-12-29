@@ -36,7 +36,7 @@
 
 ## Buying
 - US-E04 As a buyer, I want to add/remove/update items in my cart so that I can refine the contents of my checkout.
-- US-E20: As a buyer, I want to review my cart's subtotal and total before checkout so that I understand the cost of my purchase.
+- US-E20: As a buyer, I want to review my cart's total before checkout so that I understand the cost of my purchase.
 - US-E23: As a buyer, I want to see whether an item is in stock before adding it to my cart so that I don't attempt to purchase unavailable products.
 
 ## Rating & Reviewing
