@@ -57,7 +57,3 @@
 - US-E15: As a buyer, I want to sort products by price, release date, or popularity so that I can browse according to my preferences.
 - US-E16: As a buyer, I want to distinguish between complete-in-box, cartridge/disc-only, and loose items so that I understand exactly what I'm purchasing.
 
-## Order Management
-- US-E24: As a buyer, I want to view the current status of my orders so that I know whether they are pending, shipped, delivered, or canceled.
-- US-E25: As a seller, I want to update an order's fulfillment status so that buyers can track the progress of their purchases.
-- US-E26: As a buyer, I want to cancel an order before it has shipped so that I can correct an unwanted purchase.
