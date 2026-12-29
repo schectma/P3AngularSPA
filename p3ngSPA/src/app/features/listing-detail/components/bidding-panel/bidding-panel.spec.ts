@@ -3,7 +3,7 @@ import { of } from 'rxjs';
 import { vi } from 'vitest';
 
 import { ListingApiService } from '../../../../core/services/listing-api-service';
-import { ListingSummary } from '../../../../core/models/listing.model';
+import { BidResponse, ListingSummary } from '../../../../core/models/listing.model';
 import { BiddingPanel } from './bidding-panel';
 
 describe('BiddingPanel', () => {
@@ -11,20 +11,17 @@ describe('BiddingPanel', () => {
   let fixture: ComponentFixture<BiddingPanel>;
   let listingApi: { placeBid: ReturnType<typeof vi.fn> };
 
-  const updatedListing: ListingSummary = {
-    id: 7,
-    name: 'Used camera',
-    condition: 'used',
-    price: 12.5,
-    productName: 'Camera',
-    imageUrl: null,
-    saleType: 'auction',
-    stockQuantity: 2,
+  const savedBid: BidResponse = {
+    bidId: 7,
+    listingId: 7,
+    bidderId: 5,
+    amount: 12.5,
+    createdAt: '2026-12-29T19:00:00Z',
   };
 
   beforeEach(async () => {
     listingApi = {
-      placeBid: vi.fn(() => of(updatedListing)),
+      placeBid: vi.fn(() => of(savedBid)),
     };
 
     await TestBed.configureTestingModule({
@@ -54,15 +51,15 @@ describe('BiddingPanel', () => {
     expect(component.errorMessage()).toBe('Bid must be higher than $10.00.');
   });
 
-  it('submits a valid bid and emits the updated listing', () => {
+  it('submits a valid bid and emits the saved bid', () => {
     component.bidForm.controls.price.setValue(12.5);
-    let emittedListing: ListingSummary | undefined;
-    component.bidPlaced.subscribe((result) => (emittedListing = result));
+    let emittedBid: BidResponse | undefined;
+    component.bidPlaced.subscribe((result) => (emittedBid = result));
 
     component.onSubmit();
 
     expect(listingApi.placeBid).toHaveBeenCalledWith(7, { amount: 12.5 });
-    expect(emittedListing).toEqual(updatedListing);
+    expect(emittedBid).toEqual(savedBid);
     expect(component.submitting()).toBe(false);
   });
 });
