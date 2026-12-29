@@ -47,7 +47,6 @@
 ## Selling
 - US-E08 As a merchant, I want orders placed during checkout to decrement stock of items sold so that I can more easily manage my inventory.
 - US-E09 As a buyer, I want to view my order history so that I can order it again or simply audit my purchases.
-- US-E10 As a merchant, I want to create/edit/delete products & categories so that I can better organize and merchandise my offerings. 
 - US-E11 As a merchant, I want to view all orders placed so that I can understand sales trends.
 - US-E16: As a seller, I want to upload photographs of my products so that potential buyers can evaluate their condition.
 - US-E17: As a seller, I want to specify a product's platform, publisher, release year, and condition so that buyers have accurate information.
