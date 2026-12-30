@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
-import { ListingSummary, BidRequest } from '../../../../core/models/listing.model';
+import { BidResponse, BidRequest } from '../../../../core/models/listing.model';
 import { ListingApiService } from '../../../../core/services/listing-api-service';
 import { CommonModule } from '@angular/common';
 
@@ -19,7 +19,7 @@ export class BiddingPanel {
   readonly currentPrice = input.required<number>();
   readonly active = input<boolean>(true);
 
-  readonly bidPlaced = output<ListingSummary>();
+  readonly bidPlaced = output<BidResponse>();
   readonly closed = output<void>();
 
   readonly submitting = signal(false);
