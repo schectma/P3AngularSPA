@@ -12,6 +12,7 @@ describe('ReviewApiService', () => {
   const review: ReviewResponse = {
     reviewId: 12,
     authorId: 7,
+    reviewerName: 'Reviewer',
     sellerId: 4,
     rating: 5,
     comment: 'Great seller',

@@ -1,0 +1,29 @@
+<article class="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between">
+  <div class="min-w-0">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span class="font-mono text-sm font-bold text-foreground">{{ review().reviewerName }}</span>
+      <span class="font-mono text-sm font-bold text-primary" [attr.aria-label]="review().rating + ' out of 5 stars'">
+        {{ stars() }}<span class="text-muted-foreground">{{ emptyStars() }}</span> · {{ review().rating }}/5
+      </span>
+      <time class="font-mono text-xs text-muted-foreground" [attr.datetime]="review().createdAt">
+        {{ review().createdAt | date:'mediumDate' }}
+      </time>
+    </div>
+    @if (review().comment) {
+      <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-foreground">{{ review().comment }}</p>
+    } @else {
+      <p class="mt-2 font-mono text-xs text-muted-foreground">No comment provided.</p>
+    }
+  </div>
+
+  @if (canDelete()) {
+    <button
+      type="button"
+      (click)="deleteRequested.emit(review().reviewId)"
+      [disabled]="deleting()"
+      class="shrink-0 border-2 border-border bg-destructive px-3 py-1.5 font-mono text-xs font-bold uppercase text-destructive-foreground shadow-[var(--shadow-2xs)] disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {{ deleting() ? 'Deleting...' : 'Delete' }}
+    </button>
+  }
+</article>
