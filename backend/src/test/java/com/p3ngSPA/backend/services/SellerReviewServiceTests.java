@@ -44,15 +44,15 @@ class SellerReviewServiceTests {
     @Test
     void findReviewsMapsSellerAndReviewerReviewsToResponses() {
         SellerReview review = review(21L, 301L, 401L, 4, "Great seller");
-        when(sellerReviewRepository.findAllBySeller_Id(401L)).thenReturn(List.of(review));
-        when(sellerReviewRepository.findAllByReviewer_Id(301L)).thenReturn(List.of(review));
+        when(sellerReviewRepository.findAllBySeller_IdOrderByCreatedAtDesc(401L)).thenReturn(List.of(review));
+        when(sellerReviewRepository.findAllByReviewer_IdOrderByCreatedAtDesc(301L)).thenReturn(List.of(review));
 
         ReviewResponse expected = response(21L, 301L, 401L, 4, "Great seller");
         assertEquals(List.of(expected), sellerReviewService.findReviewBySellerId(401L));
         assertEquals(List.of(expected), sellerReviewService.findReviewByReviewerId(301L));
 
-        verify(sellerReviewRepository).findAllBySeller_Id(401L);
-        verify(sellerReviewRepository).findAllByReviewer_Id(301L);
+        verify(sellerReviewRepository).findAllBySeller_IdOrderByCreatedAtDesc(401L);
+        verify(sellerReviewRepository).findAllByReviewer_IdOrderByCreatedAtDesc(301L);
     }
 
     @Test
