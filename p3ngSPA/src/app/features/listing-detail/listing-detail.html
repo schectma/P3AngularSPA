@@ -2,41 +2,67 @@
   <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
     <a
       routerLink="/listings"
-      class="inline-flex items-center border-2 border-border bg-muted px-3.5 py-1.5 font-mono text-xs font-bold uppercase text-foreground shadow-[var(--shadow-2xs)] transition-transform active:translate-x-[2px] active:translate-y-[2px]"
+      class="inline-flex cursor-pointer items-center border-2 border-border bg-muted px-3.5 py-1.5 font-mono text-xs font-bold uppercase text-foreground shadow-[var(--shadow-2xs)] transition-transform active:translate-x-[2px] active:translate-y-[2px]"
     >
       ← Back to Listings
     </a>
 
     <div class="flex flex-wrap items-center gap-2.5">
-      <button
-        type="button"
-        (click)="onAddToFavorite()"
-        [disabled]="!listing()"
-        class="inline-flex items-center border-2 border-border bg-card px-3.5 py-1.5 font-mono text-xs font-bold uppercase text-foreground shadow-[var(--shadow-2xs)] transition-transform hover:bg-accent hover:text-accent-foreground active:translate-x-[2px] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {{ isFavorite() ? 'Favorited' : 'Add to Favorite' }}
-      </button>
-
-      <!-- SPOT 1: Place Bid for auctions, Add to Cart for fixed-price listings -->
       @if (listing(); as item) {
-        @if (isAuction()) {
-          <button
-            type="button"
-            (click)="toggleBidPanel()"
-            [disabled]="!item.active"
-            class="inline-flex items-center border-2 border-border bg-primary px-4 py-1.5 font-mono text-xs font-bold uppercase text-primary-foreground shadow-[var(--shadow-2xs)] transition-transform active:translate-x-[2px] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {{ bidPanelOpen() ? 'Close Bid' : 'Place Bid' }}
-          </button>
-        } @else {
-          <button
-            type="button"
-            (click)="onAddToCart()"
-            [disabled]="!item.active || item.stockQuantity < 1"
-            class="inline-flex items-center border-2 border-border bg-primary px-4 py-1.5 font-mono text-xs font-bold uppercase text-primary-foreground shadow-[var(--shadow-2xs)] transition-transform active:translate-x-[2px] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Add to Cart
-          </button>
+        @if (isLoggedIn()) {
+          @if (isOwner()) {
+            <a
+              [routerLink]="['/create-listing']"
+              [queryParams]="{ edit: item.id }"
+              class="inline-flex cursor-pointer items-center border-2 border-border bg-secondary px-3.5 py-1.5 font-mono text-xs font-bold uppercase text-secondary-foreground shadow-[var(--shadow-2xs)] transition-transform active:translate-x-[2px] active:translate-y-[2px]"
+            >
+              Edit
+            </a>
+            <button
+              type="button"
+              (click)="onDeleteListing()"
+              [disabled]="deleting()"
+              class="inline-flex cursor-pointer items-center border-2 border-border bg-destructive px-3.5 py-1.5 font-mono text-xs font-bold uppercase text-destructive-foreground shadow-[var(--shadow-2xs)] transition-transform active:translate-x-[2px] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {{ deleting() ? 'Deleting...' : 'Delete' }}
+            </button>
+          } @else {
+            <button
+              type="button"
+              (click)="onAddToFavorite()"
+              [disabled]="!canInteractAsBuyer()"
+              class="inline-flex cursor-pointer items-center border-2 border-border bg-card px-3.5 py-1.5 font-mono text-xs font-bold uppercase text-foreground shadow-[var(--shadow-2xs)] transition-transform hover:bg-accent hover:text-accent-foreground active:translate-x-[2px] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {{ isFavorite() ? 'Favorited' : 'Add to Favorite' }}
+            </button>
+          }
+
+          <!-- SPOT 1: Place Bid for auctions, Add to Cart for fixed-price listings (logged-in non-owners only) -->
+          @if (!isOwner()) {
+            @if (isAuction()) {
+              <button
+                type="button"
+                (click)="toggleBidPanel()"
+                [disabled]="!item.active"
+                class="inline-flex cursor-pointer items-center border-2 border-border bg-primary px-4 py-1.5 font-mono text-xs font-bold uppercase text-primary-foreground shadow-[var(--shadow-2xs)] transition-transform active:translate-x-[2px] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {{ bidPanelOpen() ? 'Close Bid' : 'Place Bid' }}
+              </button>
+            } @else {
+              <button
+                type="button"
+                (click)="onAddToCart()"
+                [disabled]="!item.active || item.stockQuantity < 1"
+                class="inline-flex cursor-pointer items-center border-2 border-border bg-primary px-4 py-1.5 font-mono text-xs font-bold uppercase text-primary-foreground shadow-[var(--shadow-2xs)] transition-transform active:translate-x-[2px] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Add to Cart
+              </button>
+            }
+          } @else {
+            <span class="border-2 border-border bg-muted px-3 py-1.5 font-mono text-xs font-bold uppercase text-foreground">
+              Your Listing
+            </span>
+          }
         }
 
         @if (!item.active) {
@@ -62,7 +88,7 @@
   }
 
   @if (listing(); as item) {
-    @if (isAuction() && bidPanelOpen()) {
+    @if (isLoggedIn() && !isOwner() && isAuction() && bidPanelOpen()) {
       <app-bidding-panel
         [listingId]="item.id"
         [currentPrice]="item.price"
@@ -85,6 +111,14 @@
       {{ msg }}
     </div>
   } @else if (listing(); as item) {
+    @if (deleteError(); as delMsg) {
+      <div
+        role="alert"
+        class="mb-4 border-2 border-border bg-destructive px-4 py-3 font-mono text-xs font-bold text-destructive-foreground shadow-[var(--shadow-xs)]"
+      >
+        {{ delMsg }}
+      </div>
+    }
     <article class="space-y-6">
       <!-- Main Cover: Image + Listing Name -->
       <header class="overflow-hidden border-2 border-border bg-card shadow-[var(--shadow-lg)]">

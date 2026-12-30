@@ -1,29 +1,45 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { ListingApiService } from '../../core/services/listing-api-service';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
-import { ListingCondition, ListingRequest, ListingSummary, SaleType } from '../../core/models/listing.model';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { Product } from '../../core/models/product.model';
-import { finalize, switchMap } from 'rxjs';
 import { CommonModule } from '@angular/common';
+import { Component, computed, effect, inject, OnDestroy, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { finalize, switchMap } from 'rxjs';
+
+import { ListingCondition, ListingRequest, SaleType } from '../../core/models/listing.model';
+import { Product } from '../../core/models/product.model';
 import { AuthService } from '../../core/services/auth-service';
+import { ListingApiService } from '../../core/services/listing-api-service';
 
 @Component({
   imports: [CommonModule, ReactiveFormsModule],
   selector: 'app-create-listing',
   styleUrl: './create-listing.css',
   templateUrl: './create-listing.html',
-})  
-export class CreateListing {
+})
+export class CreateListing implements OnDestroy {
   private readonly api = inject(ListingApiService);
   private readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
+  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+
+  private readonly queryParams = toSignal(this.route.queryParamMap, {
+    initialValue: this.route.snapshot.queryParamMap,
+  });
+
+  readonly editId = computed<number | null>(() => {
+    const raw = this.queryParams().get('edit');
+    if (!raw) return null;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+  });
+
+  readonly isEditMode = computed(() => this.editId() !== null);
 
   readonly sellerName = computed(() => this.auth.currentUser()?.displayname ?? 'Seller');
 
   readonly products = toSignal(this.api.getProducts(), { initialValue: [] as Product[] });
+  readonly loadingListing = signal(false);
   readonly submitting = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly selectedFile = signal<File | null>(null);
@@ -63,9 +79,11 @@ export class CreateListing {
 
   readonly isAuction = computed(() => this.selectedSaleType() === 'auction');
 
-  readonly effectivePreviewImage = computed(
-    () => this.localPreviewUrl() || this.previewValues().imageUrl || null
-  );
+  readonly effectivePreviewImage = computed(() => {
+    if (this.localPreviewUrl()) return this.localPreviewUrl();
+    const rawUrl = this.previewValues().imageUrl?.trim();
+    return rawUrl ? this.api.resolveAssetUrl(rawUrl) : null;
+  });
 
   readonly selectedProduct = computed(() => {
     const id = Number(this.previewValues().productId ?? 0);
@@ -85,6 +103,51 @@ export class CreateListing {
         }
         ctrl.updateValueAndValidity();
       });
+
+    effect((onCleanup) => {
+      const id = this.editId();
+      if (id === null) {
+        this.loadingListing.set(false);
+        return;
+      }
+
+      this.errorMessage.set(null);
+      this.loadingListing.set(true);
+
+      const sub = this.api.getListing(id).subscribe({
+        next: (listing) => {
+          const currentUser = this.auth.currentUser();
+          if (currentUser && currentUser.id !== listing.seller.id) {
+            this.errorMessage.set('You can only edit listings you created.');
+            this.loadingListing.set(false);
+            return;
+          }
+
+          this.form.patchValue({
+            productId: listing.product.id,
+            name: listing.name,
+            description: listing.description ?? '',
+            price: listing.price,
+            stockQuantity: listing.stockQuantity,
+            imageUrl: listing.imageUrl ?? '',
+            condition: listing.condition,
+            saleType: listing.saleType,
+            auctionEndsAt: toDateTimeLocal(listing.auctionEndsAt),
+          });
+          this.loadingListing.set(false);
+        },
+        error: (err) => {
+          this.errorMessage.set(
+            typeof err?.error === 'string'
+              ? err.error
+              : err?.error?.error?.message ?? 'Could not load listing for editing.'
+          );
+          this.loadingListing.set(false);
+        },
+      });
+
+      onCleanup(() => sub.unsubscribe());
+    });
   }
 
   onFileSelected(event: Event): void {
@@ -121,6 +184,8 @@ export class CreateListing {
   onSubmit(): void {
     this.errorMessage.set(null);
 
+    if (this.loadingListing()) return;
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -128,6 +193,7 @@ export class CreateListing {
 
     const raw = this.form.getRawValue();
     const file = this.selectedFile();
+    const editingId = this.editId();
 
     const buildRequest = (imageUrl: string | null): ListingRequest => ({
       productId: Number(raw.productId),
@@ -144,33 +210,45 @@ export class CreateListing {
           : null,
     });
 
+    const persistListing = (request: ListingRequest) =>
+      editingId !== null
+        ? this.api.replaceListing(editingId, request)
+        : this.api.createListing(request);
+
     this.submitting.set(true);
 
     const request$ = file
       ? this.api.uploadListingImage(file).pipe(
           switchMap(({ imageUrl }) => {
             this.form.controls.imageUrl.setValue(imageUrl);
-            return this.api.createListing(buildRequest(imageUrl));
+            return persistListing(buildRequest(imageUrl));
           })
         )
-      : this.api.createListing(
-          buildRequest(raw.imageUrl.trim() ? raw.imageUrl.trim() : null)
-        );
+      : persistListing(buildRequest(raw.imageUrl.trim() ? raw.imageUrl.trim() : null));
 
     request$.pipe(finalize(() => this.submitting.set(false))).subscribe({
-      next: (created) => {
-        void this.router.navigate(['/listings', created.id]);
-        console.log("created listing");
+      next: (saved) => {
+        void this.router.navigate(['/listings', saved.id]);
       },
       error: (err) => {
         this.errorMessage.set(
-          err?.error ?? 'Could not create listing. Check your upload and inputs.'
+          typeof err?.error === 'string'
+            ? err.error
+            : err?.error?.error?.message ??
+                (editingId !== null
+                  ? 'Could not update listing. Check your upload and inputs.'
+                  : 'Could not create listing. Check your upload and inputs.')
         );
       },
     });
   }
 
   onCancel(): void {
+    const editingId = this.editId();
+    if (editingId !== null) {
+      void this.router.navigate(['/listings', editingId]);
+      return;
+    }
     void this.router.navigate(['/listings']);
   }
 
@@ -190,4 +268,12 @@ export class CreateListing {
       this.localPreviewUrl.set(null);
     }
   }
+}
+
+function toDateTimeLocal(isoString: string | null | undefined): string {
+  if (!isoString) return '';
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return '';
+  const offsetMs = date.getTimezoneOffset() * 60_000;
+  return new Date(date.getTime() - offsetMs).toISOString().slice(0, 16);
 }
