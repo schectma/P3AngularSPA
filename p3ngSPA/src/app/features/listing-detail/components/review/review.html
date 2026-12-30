@@ -21,7 +21,7 @@
       type="button"
       (click)="deleteRequested.emit(review().reviewId)"
       [disabled]="deleting()"
-      class="shrink-0 border-2 border-border bg-destructive px-3 py-1.5 font-mono text-xs font-bold uppercase text-destructive-foreground shadow-[var(--shadow-2xs)] disabled:cursor-not-allowed disabled:opacity-50"
+      class="shrink-0 cursor-pointer border-2 border-border bg-destructive px-3 py-1.5 font-mono text-xs font-bold uppercase text-destructive-foreground shadow-[var(--shadow-2xs)] disabled:cursor-not-allowed disabled:opacity-50"
     >
       {{ deleting() ? 'Deleting...' : 'Delete' }}
     </button>
