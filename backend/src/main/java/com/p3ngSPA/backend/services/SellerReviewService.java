@@ -28,13 +28,13 @@ public class SellerReviewService {
     private final UserRepository userRepository;
 
     public List<ReviewResponse> findReviewBySellerId(Long sellerId){
-        return sellerReviewRepository.findAllBySeller_Id(sellerId).stream()
+        return sellerReviewRepository.findAllBySeller_IdOrderByCreatedAtDesc(sellerId).stream()
                 .map(ReviewResponse::from)
                 .toList();
     }
 
     public List<ReviewResponse> findReviewByReviewerId(Long reviewerId){
-        return sellerReviewRepository.findAllByReviewer_Id(reviewerId).stream()
+        return sellerReviewRepository.findAllByReviewer_IdOrderByCreatedAtDesc(reviewerId).stream()
                 .map(ReviewResponse::from)
                 .toList();
     }
