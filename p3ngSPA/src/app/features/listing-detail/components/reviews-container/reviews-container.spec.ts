@@ -76,6 +76,20 @@ describe('ReviewsContainer', () => {
     expect(fixture.nativeElement.querySelector('app-review button')).toBeNull();
   });
 
+  it('emits the average seller rating', async () => {
+    const averages: (number | null)[] = [];
+    sellerApi.getSellerReviews.mockReturnValue(of([
+      sellerReview,
+      { ...sellerReview, reviewId: 13, authorId: 8, rating: 3 },
+    ]));
+    fixture.componentInstance.averageRatingChange.subscribe(average => averages.push(average));
+    fixture.componentRef.setInput('sellerId', 5);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(averages.at(-1)).toBe(4);
+  });
+
   it('allows a logged-in non-seller to create a review', async () => {
     authUser.set({
       id: 8,

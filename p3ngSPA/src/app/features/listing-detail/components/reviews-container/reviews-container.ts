@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { catchError, combineLatest, finalize, of, switchMap, tap } from 'rxjs';
@@ -27,6 +27,13 @@ export class ReviewsContainer {
 
   readonly sellerId = input.required<number>();
   readonly reviews = signal<ReviewResponse[]>([]);
+  readonly averageRating = computed(() => {
+    const reviews = this.reviews();
+    return reviews.length
+      ? reviews.reduce((total, review) => total + review.rating, 0) / reviews.length
+      : null;
+  });
+  readonly averageRatingChange = output<number | null>();
   readonly loading = signal(true);
   readonly loadError = signal<string | null>(null);
   readonly formError = signal<string | null>(null);
@@ -53,6 +60,14 @@ export class ReviewsContainer {
   });
 
   constructor() {
+    effect(() => {
+      if (this.loading()) {
+        return;
+      }
+
+      this.averageRatingChange.emit(this.loadError() ? null : this.averageRating());
+    });
+
     combineLatest([toObservable(this.sellerId), toObservable(this.refreshCounter)])
       .pipe(
         tap(() => {
