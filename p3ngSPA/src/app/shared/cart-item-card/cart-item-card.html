@@ -1,0 +1,37 @@
+<article class="relative flex flex-col gap-4 border-2 border-border bg-card p-3 shadow-[var(--shadow-sm)] sm:flex-row sm:justify-between">
+  <!-- Cover, or the title when there is no image -->
+  <div class="mr-12 flex aspect-[5/3] w-full max-w-xs items-center justify-center border-2 border-border bg-muted text-center sm:mr-0">
+    @if (item().imageUrl) {
+      <img [src]="item().imageUrl" [alt]="item().title" class="h-full w-full object-cover" />
+    } @else {
+      <span class="px-3 font-bold text-foreground">{{ item().title }}</span>
+    }
+  </div>
+
+  <button type="button" (click)="cart.remove(item().itemId)"
+    [attr.aria-label]="'Remove ' + item().title"
+    class="absolute right-2 top-2 h-10 w-10 border-2 border-border font-bold text-foreground">
+    X
+  </button>
+
+  <div class="flex flex-col items-start gap-4 sm:items-end sm:pt-14">
+    <div class="flex items-center gap-3">
+      <button type="button" aria-label="Decrease quantity"
+        (click)="cart.setQuantity(item().itemId, item().quantity - 1)"
+        [disabled]="item().quantity <= 1"
+        class="h-10 w-10 border-2 border-border font-bold text-foreground disabled:opacity-60">
+        &lt;
+      </button>
+      <span class="min-w-8 text-center font-mono text-foreground" aria-live="polite">
+        {{ item().quantity }}
+      </span>
+      <button type="button" aria-label="Increase quantity"
+        (click)="cart.setQuantity(item().itemId, item().quantity + 1)"
+        [disabled]="item().quantity >= item().stock"
+        class="h-10 w-10 border-2 border-border font-bold text-foreground disabled:opacity-60">
+        &gt;
+      </button>
+    </div>
+    <p class="font-mono text-lg text-foreground">{{ item().price * item().quantity | currency }}</p>
+  </div>
+</article>
