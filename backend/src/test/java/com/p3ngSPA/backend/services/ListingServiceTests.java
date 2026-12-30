@@ -1,6 +1,7 @@
 package com.p3ngSPA.backend.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -13,6 +14,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import com.p3ngSPA.backend.dto.BidResponse;
 import com.p3ngSPA.backend.dto.ListingRequest;
 import com.p3ngSPA.backend.dto.ListingSummary;
 import com.p3ngSPA.backend.exception.IllegalAuctionEndTimeException;
@@ -22,11 +24,13 @@ import com.p3ngSPA.backend.exception.NotEnoughStockException;
 import com.p3ngSPA.backend.exception.ProductNotFoundException;
 import com.p3ngSPA.backend.exception.UserNotFoundException;
 import com.p3ngSPA.backend.exception.UserNotMatchSellerException;
+import com.p3ngSPA.backend.models.Bid;
 import com.p3ngSPA.backend.models.ConditionEnum;
 import com.p3ngSPA.backend.models.Listing;
 import com.p3ngSPA.backend.models.Product;
 import com.p3ngSPA.backend.models.SaleTypeEnum;
 import com.p3ngSPA.backend.models.User;
+import com.p3ngSPA.backend.repository.BidRepository;
 import com.p3ngSPA.backend.repository.ListingRepository;
 import com.p3ngSPA.backend.repository.ProductRepository;
 import com.p3ngSPA.backend.repository.UserRepository;
@@ -56,6 +60,9 @@ class ListingServiceTests {
 
     @InjectMocks
     private ListingService listingService;
+
+    @Mock
+    private BidRepository bidRepository;
 
     @Test
     void findListingsMapsRepositoryPageToSummaries() {
@@ -249,14 +256,24 @@ class ListingServiceTests {
         auction.setActive(true);
         when(listingRepository.findById(7L)).thenReturn(Optional.of(auction));
         when(userRepository.findById(5L)).thenReturn(Optional.of(user(5L, "bidder")));
-        when(listingRepository.saveAndFlush(auction)).thenReturn(auction);
+        when(bidRepository.saveAndFlush(any(Bid.class)))
+            .thenAnswer(invocation -> {
+                Bid bid = invocation.getArgument(0);
+                bid.setId(10L);
+                return bid;
+            });
 
-        ListingSummary result = listingService.placeBid(7L, 5L, 15.0);
+        BidResponse result = listingService.placeBid(7L, 5L, 15.0);
 
         assertEquals(15.0, auction.getPrice());
-        assertEquals(15.0, result.getPrice());
-        assertEquals(SaleTypeEnum.AUCTION, result.getSaleType());
+        assertEquals(10L, result.bidId());
+        assertEquals(7L, result.listingId());
+        assertEquals(5L, result.bidderId());
+        assertEquals(15.0, result.amount());
+        assertNotNull(result.createdAt());
+
         verify(listingRepository).saveAndFlush(auction);
+        verify(bidRepository).saveAndFlush(any(Bid.class));
     }
 
     private static ListingRequest request(

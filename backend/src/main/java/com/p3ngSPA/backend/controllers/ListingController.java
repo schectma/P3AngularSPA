@@ -35,6 +35,7 @@ import com.p3ngSPA.backend.models.Listing;
 import com.p3ngSPA.backend.models.SaleTypeEnum;
 import com.p3ngSPA.backend.security.UserDetailsAdapter;
 import com.p3ngSPA.backend.services.ListingService;
+import com.p3ngSPA.backend.dto.BidResponse;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -113,10 +114,19 @@ public class ListingController {
 
     //placing a bid
     @PostMapping("/{id}/bids")
-    public ResponseEntity<ListingSummary> placeBid(
+    public ResponseEntity<BidResponse> placeBid(
             @PathVariable Long id,
             @Valid @RequestBody BidRequest req,
             @AuthenticationPrincipal UserDetailsAdapter userDetails){
-        return ResponseEntity.ok(listingService.placeBid(id, userDetails.getId(), req.amount()));
+        
+        BidResponse savedBid = listingService.placeBid(
+            id,
+            userDetails.getId(),
+            req.amount()
+        );
+        
+        return ResponseEntity
+            .status(HttpStatus.CREATED)
+            .body(savedBid);
     }
 }

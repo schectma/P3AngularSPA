@@ -28,6 +28,9 @@ import com.p3ngSPA.backend.repository.ListingRepository;
 import com.p3ngSPA.backend.repository.ListingSpecs;
 import com.p3ngSPA.backend.repository.ProductRepository;
 import com.p3ngSPA.backend.repository.UserRepository;
+import com.p3ngSPA.backend.dto.BidResponse;
+import com.p3ngSPA.backend.models.Bid;
+import com.p3ngSPA.backend.repository.BidRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -39,6 +42,7 @@ public class ListingService {
     private final ListingRepository listingRepository;
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
+    private final BidRepository bidRepository;
 
     public Page<ListingSummary> findListings(
             Long productId,
@@ -176,11 +180,11 @@ public class ListingService {
     }
 
     @Transactional
-    public ListingSummary placeBid(Long listingId, Long currentUserId, Double bidPrice) {
+    public BidResponse placeBid(Long listingId, Long currentUserId, Double bidPrice) {
         Listing listing = listingRepository.findById(listingId)
                 .orElseThrow(() -> new ListingNotFoundException(listingId));
 
-        userRepository.findById(currentUserId)
+        User bidder = userRepository.findById(currentUserId)
                 .orElseThrow(() -> new UserNotFoundException(currentUserId));
 
         Long sellerId = listing.getSeller().getId();
@@ -203,8 +207,17 @@ public class ListingService {
             throw new IllegalBidPriceException(currentPrice);
         }
 
-        listing.setPrice(bidPrice); 
-        Listing saved = listingRepository.saveAndFlush(listing);
-        return toSummaryDto(saved);
+        listing.setPrice(bidPrice);
+        listingRepository.saveAndFlush(listing);
+
+        Bid bid = new Bid();
+        bid.setListing(listing);
+        bid.setBidder(bidder);
+        bid.setAmount(bidPrice);
+        bid.setCreatedAt(now);
+        
+        Bid savedBid = bidRepository.saveAndFlush(bid);
+
+        return BidResponse.from(savedBid);
     }
 }
