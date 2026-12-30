@@ -44,7 +44,7 @@ describe('ReviewApiService', () => {
 
     service.createReview(4, body).subscribe(result => expect(result).toEqual(review));
 
-    const request = httpTestingController.expectOne('/api/4');
+    const request = httpTestingController.expectOne('/api/reviews/seller/4');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual(body);
     request.flush(review);
