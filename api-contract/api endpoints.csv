@@ -22,7 +22,7 @@ GET,/cart,get all items currently in cart,,"{cartId, items:[{itemId, listingId, 
 POST,/cart/items,add item to cart (fixed-price listings only),"{listingId, quantity}","{cartId, items:[{itemId, listingId, title, price, quantity}]}"
 PATCH,/cart/items/{itemId},for updating quantity of the item,{quantity},"{cartId, items:[{itemId, listingId, title, price, quantity}]}"
 DELETE,/cart/items/{itemId},deleting item from cart,,204 no content
-POST,/place-order,"placing order: decrement stock and empty cart. Fails if stock is insufficient. Test card data only, never stored or logged","{payment:{cardNum, expDate, securityNum}, shippingAddress?}","{orderId, status, total}"
+POST,/orders/checkout,"placing order: decrement stock and empty cart. Fails if stock is insufficient. Test card data only, never stored or logged","{payment:{cardNum, expDate, securityNum}, shippingAddress?}","{orderId, status, total}"
 GET,/orders,"your orders (role=buyer, default) or orders for your items (role=seller). Query: role",,"{orders:[{orderId, status, total, createdAt}]}"
 GET,/orders/{orderId},viewing a specific order. Sellers see only their own items,,"{orderId, status, total, createdAt, items:[{listingId, title, quantity, price}]}"
 POST,/orders/{orderId}/pay,auction winner pays for a pending order,"{payment:{cardNum, expDate, securityNum}, shippingAddress?}","{orderId, status, total}"
