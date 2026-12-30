@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Checkout } from './checkout';
+import { CartService } from '../../core/services/cart-service';
+import { provideRouter } from '@angular/router';
 
 describe('Checkout', () => {
   let component: Checkout;
@@ -8,10 +10,21 @@ describe('Checkout', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Checkout],
+      providers: [
+        provideRouter([]),
+        {
+          provide: CartService,
+          useValue: {
+            items: () => [],
+            subtotal: () => 0,
+          },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Checkout);
     component = fixture.componentInstance;
+
     await fixture.whenStable();
   });
 
