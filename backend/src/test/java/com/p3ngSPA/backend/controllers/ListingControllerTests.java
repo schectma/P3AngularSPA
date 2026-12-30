@@ -5,6 +5,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -179,7 +180,7 @@ class ListingControllerTests {
     }
 
     private static ListingSummary summary(Long id, String name) {
-        return new ListingSummary(id, name, ConditionEnum.USED, 12.5, "Novel", null, SaleTypeEnum.FIXED);
+        return new ListingSummary(id, name, ConditionEnum.USED, 12.5, "Novel", null, SaleTypeEnum.FIXED, 10);
     }
 
     private static Listing listing() {

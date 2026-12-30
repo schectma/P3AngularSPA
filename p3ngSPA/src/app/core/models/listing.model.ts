@@ -27,6 +27,7 @@ export interface ListingSummary {
   productName: string;
   imageUrl: string | null;
   saleType: SaleType;
+  stockQuantity: number;
 }
 
 export interface ListingDetail {

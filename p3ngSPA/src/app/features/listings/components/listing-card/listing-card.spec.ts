@@ -17,6 +17,7 @@ describe('ListingCard', () => {
     productName: 'Camera',
     imageUrl: '/uploads/camera.png',
     saleType: 'auction',
+    stockQuantity: 2,
   };
 
   beforeEach(async () => {
