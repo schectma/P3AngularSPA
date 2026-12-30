@@ -13,6 +13,6 @@ public interface CartService {
     public Cart getCartByID(Long id);
     public List<CartItem> getAllItemsInCart(Cart cart);
     public CartItem addItemToCart(CartItem item);
-    //public CartItem updateCartItemQuantity(CartItem item, int quantity);
-    //public CartItem deleteCartItem(CartItem item, Long cartID);
+    public CartItem updateCartItemQuantity(Long itemID, int quantity);
+    public CartItem removeCartItem(Long itemID);
 }
