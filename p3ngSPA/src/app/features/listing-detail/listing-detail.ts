@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
-import { catchError, combineLatest, of, switchMap, tap } from 'rxjs';
+import { Router, RouterLink } from '@angular/router';
+import { catchError, combineLatest, finalize, of, switchMap, tap } from 'rxjs';
 
 import { ListingApiService } from '../../core/services/listing-api-service';
 import type {
@@ -20,7 +20,8 @@ import { AuthService } from '../../core/services/auth-service';
 })
 export class ListingDetail {
   private readonly api = inject(ListingApiService);
-  private readonly auth = inject(AuthService)
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
   readonly id = input.required<string | number>();
   readonly isAdmin = this.auth.isAdmin;
@@ -31,6 +32,9 @@ export class ListingDetail {
 
   readonly bidPanelOpen = signal(false);
   readonly bidSuccess = signal<string | null>(null);
+
+  readonly deleting = signal(false);
+  readonly deleteError = signal<string | null>(null);
 
   readonly listing = toSignal<ListingDetailData | null>(
     combineLatest([toObservable(this.id), toObservable(this.refreshCounter)]).pipe(
@@ -61,6 +65,21 @@ export class ListingDetail {
     { initialValue: null }
   );
 
+  readonly isLoggedIn = this.auth.isLoggedIn;
+
+  readonly isOwner = computed(() => {
+    const user = this.auth.currentUser();
+    const item = this.listing();
+    if (!user || !item) {
+      return false;
+    }
+    return user.id === item.seller.id;
+  });
+
+  readonly canInteractAsBuyer = computed(
+    () => this.isLoggedIn() && !!this.listing() && !this.isOwner()
+  );
+
   readonly placeholderRating = signal<{ score: number | null; count: number }>({
     score: null,
     count: 0,
@@ -82,9 +101,18 @@ export class ListingDetail {
 
   readonly isFavorite = signal(false);
 
+  constructor() {
+    effect(() => {
+      if (!this.isLoggedIn() || this.isOwner()) {
+        this.bidPanelOpen.set(false);
+        this.bidSuccess.set(null);
+      }
+    });
+  }
+
   toggleBidPanel(): void {
     const item = this.listing();
-    if (!item || !item.active || !this.isAuction()) {
+    if (!this.isLoggedIn() || !item || this.isOwner() || !item.active || !this.isAuction()) {
       return;
     }
     this.bidSuccess.set(null);
@@ -97,9 +125,34 @@ export class ListingDetail {
     this.refreshCounter.update((n) => n + 1);
   }
 
+  onDeleteListing(): void {
+    const item = this.listing();
+    if (!this.isLoggedIn() || !item || !this.isOwner() || this.deleting()) {
+      return;
+    }
+
+    this.deleteError.set(null);
+    this.deleting.set(true);
+
+    this.api
+      .deleteListing(item.id)
+      .pipe(finalize(() => this.deleting.set(false)))
+      .subscribe({
+        next: () => {
+          void this.router.navigate(['/listings']);
+        },
+        error: (err) => {
+          this.deleteError.set(
+            err?.error?.error?.message ??
+              (typeof err?.error === 'string' ? err.error : 'Could not delete this listing.')
+          );
+        },
+      });
+  }
+
   onAddToFavorite(): void {
     const current = this.listing();
-    if (!current) {
+    if (!this.isLoggedIn() || !current || this.isOwner()) {
       return;
     }
     this.isFavorite.update((fav) => !fav);
@@ -108,7 +161,7 @@ export class ListingDetail {
 
   onAddToCart(): void {
     const current = this.listing();
-    if (!current || !current.active || current.stockQuantity < 1) {
+    if (!this.isLoggedIn() || !current || this.isOwner() || !current.active || current.stockQuantity < 1) {
       return;
     }
     //will include api call once that is implemented

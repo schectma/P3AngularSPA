@@ -7,11 +7,12 @@ import lombok.Data;
 
 @Data
 public class ListingSummary {
-    private final long id;
+    private final Long id;
     private final String name;
     private final ConditionEnum condition;
     private final Double price;
     private final String productName;
     private final String imageUrl;
     private final SaleTypeEnum saleType;
+    private final Integer stockQuantity;
 }

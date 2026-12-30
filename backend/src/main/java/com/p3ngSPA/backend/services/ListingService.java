@@ -15,6 +15,7 @@ import com.p3ngSPA.backend.exception.IllegalAuctionEndTimeException;
 import com.p3ngSPA.backend.exception.IllegalBidPriceException;
 import com.p3ngSPA.backend.exception.InvalidAuctionEndTimeException;
 import com.p3ngSPA.backend.exception.ListingNotFoundException;
+import com.p3ngSPA.backend.exception.NotEnoughStockException;
 import com.p3ngSPA.backend.exception.ProductNotFoundException;
 import com.p3ngSPA.backend.exception.UserNotFoundException;
 import com.p3ngSPA.backend.exception.UserNotMatchSellerException;
@@ -72,7 +73,8 @@ public class ListingService {
                 listing.getPrice(),
                 listing.getProduct().getName(),
                 listing.getImageUrl(),
-                listing.getSaleType()
+                listing.getSaleType(),
+                listing.getStockQuantity()
         );
     }
 
@@ -109,6 +111,23 @@ public class ListingService {
         listing.setSaleType(req.saleType());
         listing.setAuctionEndsAt(req.auctionEndsAt());
         listing.setActive(true);
+        
+        Listing saved = listingRepository.saveAndFlush(listing);
+        return toSummaryDto(saved);
+    }
+
+    @Transactional
+    public ListingSummary decreaseListingStock(Long id, Integer quantity){
+        if (quantity == null || quantity <= 0)
+            throw new IllegalArgumentException("Quantity must be positive");
+
+        Listing listing = listingRepository.findById(id)
+            .orElseThrow(() -> new ListingNotFoundException(id));
+        if(listing.getStockQuantity() < quantity)
+            throw new NotEnoughStockException(listing.getStockQuantity());
+
+        Integer stocksLeft = listing.getStockQuantity() - quantity;
+        listing.setStockQuantity(stocksLeft);
         
         Listing saved = listingRepository.saveAndFlush(listing);
         return toSummaryDto(saved);

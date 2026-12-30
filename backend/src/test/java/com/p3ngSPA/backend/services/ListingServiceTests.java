@@ -18,6 +18,7 @@ import com.p3ngSPA.backend.dto.ListingSummary;
 import com.p3ngSPA.backend.exception.IllegalAuctionEndTimeException;
 import com.p3ngSPA.backend.exception.InvalidAuctionEndTimeException;
 import com.p3ngSPA.backend.exception.ListingNotFoundException;
+import com.p3ngSPA.backend.exception.NotEnoughStockException;
 import com.p3ngSPA.backend.exception.ProductNotFoundException;
 import com.p3ngSPA.backend.exception.UserNotFoundException;
 import com.p3ngSPA.backend.exception.UserNotMatchSellerException;
@@ -212,6 +213,32 @@ class ListingServiceTests {
 
         assertThrows(UserNotMatchSellerException.class, () -> listingService.deleteListing(7L, 5L));
         verify(listingRepository, never()).deleteById(7L);
+    }
+
+    @Test
+    void decreaseListingStockSubtractsQuantityAndSavesListing() {
+        Listing existing = listing(7L, "Used book", product(3L, "Novel"), user(4L, "seller"));
+        existing.setStockQuantity(5);
+        when(listingRepository.findById(7L)).thenReturn(Optional.of(existing));
+        when(listingRepository.saveAndFlush(existing)).thenReturn(existing);
+
+        ListingSummary result = listingService.decreaseListingStock(7L, 2);
+
+        assertEquals(3, existing.getStockQuantity());
+        assertEquals(3, result.getStockQuantity());
+        verify(listingRepository).saveAndFlush(existing);
+    }
+
+    @Test
+    void decreaseListingStockRejectsQuantityGreaterThanAvailableStock() {
+        Listing existing = listing(7L, "Used book", product(3L, "Novel"), user(4L, "seller"));
+        existing.setStockQuantity(1);
+        when(listingRepository.findById(7L)).thenReturn(Optional.of(existing));
+
+        assertThrows(NotEnoughStockException.class,
+                () -> listingService.decreaseListingStock(7L, 2));
+        assertEquals(1, existing.getStockQuantity());
+        verify(listingRepository, never()).saveAndFlush(any(Listing.class));
     }
 
     @Test

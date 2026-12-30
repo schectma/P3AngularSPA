@@ -1,12 +1,12 @@
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { of } from 'rxjs';
+import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
+import { BehaviorSubject, of } from 'rxjs';
 import { vi } from 'vitest';
 
 import { AuthService, User } from '../../core/services/auth-service';
 import { ListingApiService } from '../../core/services/listing-api-service';
-import { ListingSummary } from '../../core/models/listing.model';
+import { ListingDetail, ListingSummary } from '../../core/models/listing.model';
 import { CreateListing } from './create-listing';
 
 describe('CreateListing', () => {
@@ -14,11 +14,15 @@ describe('CreateListing', () => {
   let fixture: ComponentFixture<CreateListing>;
   let listingApi: {
     getProducts: ReturnType<typeof vi.fn>;
+    getListing: ReturnType<typeof vi.fn>;
     createListing: ReturnType<typeof vi.fn>;
+    replaceListing: ReturnType<typeof vi.fn>;
     uploadListingImage: ReturnType<typeof vi.fn>;
+    resolveAssetUrl: ReturnType<typeof vi.fn>;
   };
   let authUser: WritableSignal<User | null>;
   let router: { navigate: ReturnType<typeof vi.fn> };
+  let queryParams: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
   const products = [
     { id: 1, name: 'Camera', category: { id: 2, name: 'Electronics' } },
@@ -31,13 +35,32 @@ describe('CreateListing', () => {
     productName: 'Camera',
     imageUrl: null,
     saleType: 'fixed',
+    stockQuantity: 2,
+  };
+  const listingToEdit: ListingDetail = {
+    id: 10,
+    product: products[0],
+    seller: { id: 9, displayName: 'Seller Name' },
+    name: 'Edit camera',
+    description: 'Existing description',
+    price: 20,
+    stockQuantity: 3,
+    imageUrl: '/uploads/edit.png',
+    condition: 'open_box',
+    saleType: 'fixed',
+    auctionEndsAt: null,
+    active: true,
   };
 
   beforeEach(async () => {
+    queryParams = new BehaviorSubject(convertToParamMap({}));
     listingApi = {
       getProducts: vi.fn(() => of(products)),
+      getListing: vi.fn(() => of(listingToEdit)),
       createListing: vi.fn(() => of(createdListing)),
+      replaceListing: vi.fn(() => of(createdListing)),
       uploadListingImage: vi.fn(() => of({ imageUrl: '/uploads/camera.png' })),
+      resolveAssetUrl: vi.fn((path: string | null | undefined) => path),
     };
     authUser = signal<User | null>({
       id: 9,
@@ -53,6 +76,13 @@ describe('CreateListing', () => {
         { provide: AuthService, useValue: { currentUser: authUser.asReadonly() } },
         { provide: ListingApiService, useValue: listingApi },
         { provide: Router, useValue: router },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            queryParamMap: queryParams.asObservable(),
+            snapshot: { queryParamMap: convertToParamMap({}) },
+          },
+        },
       ],
     }).compileComponents();
 
@@ -114,5 +144,59 @@ describe('CreateListing', () => {
     );
     expect(router.navigate).toHaveBeenCalledWith(['/listings', createdListing.id]);
     expect(component.submitting()).toBe(false);
+  });
+
+  it('loads an owned listing for editing', async () => {
+    queryParams.next(convertToParamMap({ edit: '10' }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.isEditMode()).toBe(true);
+    expect(listingApi.getListing).toHaveBeenCalledWith(10);
+    expect(component.form.controls.name.value).toBe('Edit camera');
+    expect(component.form.controls.productId.value).toBe(1);
+  });
+
+  it('updates a listing instead of creating one in edit mode', async () => {
+    queryParams.next(convertToParamMap({ edit: '10' }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    component.form.controls.name.setValue('Updated camera');
+    component.onSubmit();
+
+    expect(listingApi.replaceListing).toHaveBeenCalledWith(
+      10,
+      expect.objectContaining({
+        name: 'Updated camera',
+        productId: 1,
+        saleType: 'fixed',
+        auctionEndsAt: null,
+      })
+    );
+    expect(listingApi.createListing).not.toHaveBeenCalled();
+    expect(router.navigate).toHaveBeenCalledWith(['/listings', createdListing.id]);
+  });
+
+  it('rejects a non-image upload', () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    const file = new File(['text'], 'notes.txt', { type: 'text/plain' });
+    Object.defineProperty(input, 'files', { value: [file] });
+
+    component.onFileSelected({ target: input } as unknown as Event);
+
+    expect(component.selectedFile()).toBeNull();
+    expect(component.errorMessage()).toBe('Please select a valid image file (PNG, JPG, WEBP, etc.).');
+  });
+
+  it('returns to the listing when canceling edit mode', async () => {
+    queryParams.next(convertToParamMap({ edit: '10' }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    component.onCancel();
+
+    expect(router.navigate).toHaveBeenCalledWith(['/listings', 10]);
   });
 });
