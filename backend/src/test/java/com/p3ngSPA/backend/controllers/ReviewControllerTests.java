@@ -125,7 +125,8 @@ class ReviewControllerTests {
 
     private static ReviewResponse response() {
         return new ReviewResponse(
-                21L, REVIEWER_ID, 401L, 4, "Excellent", Instant.parse("2026-12-30T12:00:00Z"));
+                21L, REVIEWER_ID, "Reviewer", 401L, 4,
+                "Excellent", Instant.parse("2026-12-30T12:00:00Z"));
     }
 
     private static void authenticateAs(Long userId) {

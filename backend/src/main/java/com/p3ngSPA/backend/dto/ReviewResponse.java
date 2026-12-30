@@ -7,6 +7,7 @@ import com.p3ngSPA.backend.models.SellerReview;
 public record ReviewResponse(
     Long reviewId,
     Long authorId,
+    String reviewerName,
     Long sellerId,
     Integer rating,
     String comment,
@@ -16,6 +17,7 @@ public record ReviewResponse(
         return new ReviewResponse(
             review.getId(),
             review.getReviewer().getId(),
+            review.getReviewer().getDisplayName(),
             review.getSeller().getId(),
             review.getRating(),
             review.getComment(),

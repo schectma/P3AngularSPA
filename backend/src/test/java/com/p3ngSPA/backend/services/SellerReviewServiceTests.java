@@ -169,7 +169,8 @@ class SellerReviewServiceTests {
     private static ReviewResponse response(
             Long reviewId, Long reviewerId, Long sellerId, Integer rating, String comment) {
         return new ReviewResponse(
-                reviewId, reviewerId, sellerId, rating, comment, Instant.parse("2026-12-30T12:00:00Z"));
+                reviewId, reviewerId, "Reviewer " + reviewerId, sellerId,
+                rating, comment, Instant.parse("2026-12-30T12:00:00Z"));
     }
 
     private static SellerReview review(
@@ -187,6 +188,7 @@ class SellerReviewServiceTests {
     private static User user(Long id) {
         User user = new User();
         user.setId(id);
+        user.setDisplayName("Reviewer " + id);
         return user;
     }
 }

@@ -57,11 +57,13 @@ class SellerControllerTests {
     void getSellerReviewsReturnsReviewsForRequestedSeller() throws Exception {
         when(sellerReviewService.findReviewBySellerId(SELLER_ID))
                 .thenReturn(List.of(new ReviewResponse(
-                        21L, 301L, SELLER_ID, 5, "Excellent", Instant.parse("2026-12-30T12:00:00Z"))));
+                        21L, 301L, "Reviewer 301", SELLER_ID, 5, "Excellent",
+                        Instant.parse("2026-12-30T12:00:00Z"))));
 
         mockMvc.perform(get("/sellers/401/reviews"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].reviewId").value(21))
+                .andExpect(jsonPath("$[0].reviewerName").value("Reviewer 301"))
                 .andExpect(jsonPath("$[0].sellerId").value(SELLER_ID));
 
         verify(sellerReviewService).findReviewBySellerId(SELLER_ID);
