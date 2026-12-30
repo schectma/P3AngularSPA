@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -306,5 +307,81 @@ class ListingServiceTests {
         listing.setPrice(12.5);
         listing.setSaleType(SaleTypeEnum.FIXED);
         return listing;
+    }
+
+    @Test
+    void getBidsReturnsBidsInDescendingAmountOrder() {
+
+        Listing listing = listing(
+                7L,
+                "Auction listing",
+                product(3L, "Novel"),
+                user(4L, "seller")
+        );
+
+        Bid lowerBid = new Bid();
+        lowerBid.setId(10L);
+        lowerBid.setListing(listing);
+        lowerBid.setBidder(user(5L, "bidder1"));
+        lowerBid.setAmount(100.0);
+        lowerBid.setCreatedAt(OffsetDateTime.now().minusMinutes(5));
+
+        Bid higherBid = new Bid();
+        higherBid.setId(11L);
+        higherBid.setListing(listing);
+        higherBid.setBidder(user(6L, "bidder2"));
+        higherBid.setAmount(120.0);
+        higherBid.setCreatedAt(OffsetDateTime.now());
+
+        when(listingRepository.existsById(7L))
+                .thenReturn(true);
+
+        when(bidRepository.findByListingIdOrderByAmountDesc(7L))
+                .thenReturn(List.of(higherBid, lowerBid));
+
+        List<BidResponse> result = listingService.getBids(7L);
+
+        assertEquals(2, result.size());
+
+        assertEquals(120.0, result.get(0).amount());
+        assertEquals(100.0, result.get(1).amount());
+
+        assertEquals(11L, result.get(0).bidId());
+        assertEquals(10L, result.get(1).bidId());
+
+        verify(bidRepository)
+                .findByListingIdOrderByAmountDesc(7L);
+    }
+
+    @Test
+    void getBidsReturnsEmptyListWhenNoBidsExist() {
+
+        when(listingRepository.existsById(7L))
+                .thenReturn(true);
+
+        when(bidRepository.findByListingIdOrderByAmountDesc(7L))
+                .thenReturn(List.of());
+
+        List<BidResponse> result = listingService.getBids(7L);
+
+        assertTrue(result.isEmpty());
+
+        verify(bidRepository)
+                .findByListingIdOrderByAmountDesc(7L);
+    }
+
+    @Test
+    void getBidsThrowsWhenListingDoesNotExist() {
+
+        when(listingRepository.existsById(99L))
+                .thenReturn(false);
+
+        assertThrows(
+                ListingNotFoundException.class,
+                () -> listingService.getBids(99L)
+        );
+
+        verify(bidRepository, never())
+                .findByListingIdOrderByAmountDesc(99L);
     }
 }

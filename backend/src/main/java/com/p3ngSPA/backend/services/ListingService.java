@@ -2,6 +2,7 @@ package com.p3ngSPA.backend.services;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -219,5 +220,18 @@ public class ListingService {
         Bid savedBid = bidRepository.saveAndFlush(bid);
 
         return BidResponse.from(savedBid);
+    }
+
+    public List<BidResponse> getBids(Long listingId) {
+
+        if (!listingRepository.existsById(listingId)) {
+            throw new ListingNotFoundException(listingId);
+        }
+
+        return bidRepository
+            .findByListingIdOrderByAmountDesc(listingId)
+            .stream()
+            .map(BidResponse::from)
+            .toList();
     }
 }

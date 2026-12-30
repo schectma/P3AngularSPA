@@ -6,6 +6,8 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.List;
+import java.util.Map;
 
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
@@ -128,5 +130,14 @@ public class ListingController {
         return ResponseEntity
             .status(HttpStatus.CREATED)
             .body(savedBid);
+    }
+
+    @GetMapping("/{id}/bids")
+    public ResponseEntity<Map<String, List<BidResponse>>> getBids(
+            @PathVariable Long id) {
+
+        List<BidResponse> bids = listingService.getBids(id);
+
+        return ResponseEntity.ok(Map.of("bids", bids));
     }
 }
