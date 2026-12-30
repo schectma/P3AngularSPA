@@ -987,22 +987,9 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - sellerId
-                  - reviews
-                  - averageRating
-                properties:
-                  sellerId:
-                    $ref: '#/components/schemas/Id'
-                  reviews:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Review'
-                  averageRating:
-                    type:
-                      - number
-                      - 'null'
+                type: array
+                items:
+                  $ref: '#/components/schemas/Review'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -1051,14 +1038,9 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - reviews
-                properties:
-                  reviews:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Review'
+                type: array
+                items:
+                  $ref: '#/components/schemas/Review'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '500':
@@ -2016,6 +1998,7 @@ components:
       required:
         - reviewId
         - rating
+        - comment
       properties:
         reviewId:
           $ref: '#/components/schemas/Id'
@@ -2024,7 +2007,9 @@ components:
           minimum: 1
           maximum: 5
         comment:
-          type: string
+          type:
+            - string
+            - 'null'
     ListingSummary:
       type: object
       required:
@@ -2226,9 +2211,19 @@ components:
         - type: object
           required:
             - authorId
+            - reviewerName
+            - sellerId
+            - createdAt
           properties:
             authorId:
               $ref: '#/components/schemas/Id'
+            reviewerName:
+              type: string
+            sellerId:
+              $ref: '#/components/schemas/Id'
+            createdAt:
+              type: string
+              format: date-time
     ReviewFields:
       type: object
       properties:
@@ -2237,7 +2232,9 @@ components:
           minimum: 1
           maximum: 5
         comment:
-          type: string
+          type:
+            - string
+            - 'null'
           maxLength: 2000
     ProductSummary:
       type: object
