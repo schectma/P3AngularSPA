@@ -790,6 +790,35 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/ServerError'
+  /admin/orders:
+    get:
+      tags:
+        - Orders
+      summary: 'Admin only: list all orders'
+      operationId: getAdminOrders
+      description: Returns all orders across all users. Requires the admin role.
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - orders
+                properties:
+                  orders:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OrderSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
   /trades:
     get:
       tags:
@@ -2183,8 +2212,16 @@ components:
         - $ref: '#/components/schemas/OrderReceipt'
         - type: object
           required:
+            - buyerId
+            - sellerIds
             - createdAt
           properties:
+            buyerId:
+              $ref: '#/components/schemas/Id'
+            sellerIds:
+              type: array
+              items:
+                $ref: '#/components/schemas/Id'
             createdAt:
               type: string
               format: date-time
