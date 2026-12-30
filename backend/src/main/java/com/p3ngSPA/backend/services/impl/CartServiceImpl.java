@@ -8,15 +8,27 @@ import org.springframework.stereotype.Service;
 import com.p3ngSPA.backend.models.Cart;
 import com.p3ngSPA.backend.models.CartItem;
 import com.p3ngSPA.backend.repository.CartItemRepository;
+import com.p3ngSPA.backend.repository.CartRepository;
 import com.p3ngSPA.backend.services.CartService;
 
 @Service
 public class CartServiceImpl implements CartService {
     
     @Autowired
+    private CartRepository repository;
+
+    @Autowired
     private CartItemRepository itemRepository;
+
+    public Cart getCartByID(Long id){
+        return this.repository.findById(id).orElseThrow(() -> new RuntimeException("No cart with ID #" + id + " exists!"));
+    }
 
     public List<CartItem> getAllItemsInCart(Cart cart){
         return itemRepository.findAllByCart_Id(cart.getId());
+    }
+
+    public CartItem addItemToCart(CartItem item){
+        return this.itemRepository.save(item);
     }
 }

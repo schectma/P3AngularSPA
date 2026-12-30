@@ -10,9 +10,9 @@ import com.p3ngSPA.backend.models.CartItem;
 import com.p3ngSPA.backend.repository.CartRepository;
 
 public interface CartService {
+    public Cart getCartByID(Long id);
     public List<CartItem> getAllItemsInCart(Cart cart);
-    //public CartItem getItemInCart(Long currentUserID, Long cartID, Long itemID);
-    //public CartItem addItemToCart(CartItem item, Long cartID);
+    public CartItem addItemToCart(CartItem item);
     //public CartItem updateCartItemQuantity(CartItem item, int quantity);
     //public CartItem deleteCartItem(CartItem item, Long cartID);
 }
