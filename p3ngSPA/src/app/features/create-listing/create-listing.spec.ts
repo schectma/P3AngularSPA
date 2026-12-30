@@ -157,6 +157,23 @@ describe('CreateListing', () => {
     expect(component.form.controls.productId.value).toBe(1);
   });
 
+  it('rejects editing a listing created by a different seller', async () => {
+    listingApi.getListing.mockReturnValue(of({
+      ...listingToEdit,
+      seller: { id: 99, displayName: 'Different Seller' },
+    }));
+    queryParams.next(convertToParamMap({ edit: '10' }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(component.errorMessage()).toBe('You can only edit listings you created.');
+    expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent)
+      .toContain('You can only edit listings you created.');
+    expect(component.form.controls.name.value).toBe('');
+    expect(listingApi.replaceListing).not.toHaveBeenCalled();
+  });
+
   it('updates a listing instead of creating one in edit mode', async () => {
     queryParams.next(convertToParamMap({ edit: '10' }));
     fixture.detectChanges();
