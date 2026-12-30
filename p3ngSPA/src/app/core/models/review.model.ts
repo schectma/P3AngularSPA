@@ -11,6 +11,7 @@ export interface ReviewUpdateRequest {
 export interface ReviewResponse {
   reviewId: number;
   authorId: number;
+  reviewerName: string;
   sellerId: number;
   rating: number;
   comment: string | null;

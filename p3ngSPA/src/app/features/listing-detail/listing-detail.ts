@@ -10,10 +10,11 @@ import type {
   BidResponse,
 } from '../../core/models/listing.model';
 import { BiddingPanel } from './components/bidding-panel/bidding-panel';
+import { ReviewsContainer } from './components/reviews-container/reviews-container';
 import { AuthService } from '../../core/services/auth-service';
 
 @Component({
-  imports: [CommonModule, RouterLink, BiddingPanel],
+  imports: [CommonModule, RouterLink, BiddingPanel, ReviewsContainer],
   selector: 'app-listing-detail',
   styleUrl: './listing-detail.css',
   templateUrl: './listing-detail.html',
