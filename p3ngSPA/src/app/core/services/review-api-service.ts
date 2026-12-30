@@ -15,7 +15,7 @@ export class ReviewApiService {
   }
 
   createReview(sellerId: number, request: ReviewRequest): Observable<ReviewResponse> {
-    return this.http.post<ReviewResponse>(`${API_BASE_URL}/${sellerId}`, request);
+    return this.http.post<ReviewResponse>(`${API_BASE_URL}/reviews/seller/${sellerId}`, request);
   }
 
   updateReview(reviewId: number, request: ReviewUpdateRequest): Observable<ReviewResponse> {
