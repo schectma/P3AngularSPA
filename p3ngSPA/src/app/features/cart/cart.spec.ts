@@ -11,7 +11,15 @@ describe('Cart', () => {
 
   async function render() {
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: CartService, useValue: service }],
+      
+      providers: [
+        provideRouter([]),
+        { provide: CartService,
+          useValue: {
+            items: () => []
+          } 
+        },
+      ],
     });
     const fixture = TestBed.createComponent(Cart);
     await fixture.whenStable();
