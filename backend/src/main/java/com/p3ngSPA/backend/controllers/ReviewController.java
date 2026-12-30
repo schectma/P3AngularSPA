@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.p3ngSPA.backend.dto.ReviewRequest;
@@ -24,16 +25,17 @@ import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequiredArgsConstructor
+@RequestMapping("/reviews")
 public class ReviewController {
     private final SellerReviewService sellerReviewService;
 
-    @GetMapping("/reviews")
+    @GetMapping
     public ResponseEntity<List<ReviewResponse>> getMyReviews(
             @AuthenticationPrincipal UserDetailsAdapter userDetails) {
         return ResponseEntity.ok(sellerReviewService.findReviewByReviewerId(userDetails.getId()));
     }
 
-    @PostMapping("/{sellerId}")
+    @PostMapping("/seller/{sellerId}")
     public ResponseEntity<ReviewResponse> createReview(
             @PathVariable Long sellerId,
             @Valid @RequestBody ReviewRequest request,
@@ -42,7 +44,7 @@ public class ReviewController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    @PatchMapping("/reviews/{reviewId}")
+    @PatchMapping("/{reviewId}")
     public ResponseEntity<ReviewResponse> updateReview(
             @PathVariable Long reviewId,
             @Valid @RequestBody ReviewUpdateRequest request,
@@ -50,7 +52,7 @@ public class ReviewController {
         return ResponseEntity.ok(sellerReviewService.updateReview(reviewId, userDetails.getId(), request));
     }
 
-    @DeleteMapping("/reviews/{reviewId}")
+    @DeleteMapping("/{reviewId}")
     public ResponseEntity<Void> deleteReview(
             @PathVariable Long reviewId,
             @AuthenticationPrincipal UserDetailsAdapter userDetails) {

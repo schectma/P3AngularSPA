@@ -80,7 +80,7 @@ class ReviewControllerTests {
         when(sellerReviewService.createReview(eq(401L), eq(REVIEWER_ID), any(ReviewRequest.class)))
                 .thenReturn(response());
 
-        mockMvc.perform(post("/401")
+        mockMvc.perform(post("/reviews/seller/401")
                         .contentType("application/json")
                         .content("{\"rating\":5,\"comment\":\"Excellent\"}"))
                 .andExpect(status().isCreated())
@@ -92,7 +92,7 @@ class ReviewControllerTests {
 
     @Test
     void createReviewRejectsOutOfRangeRating() throws Exception {
-        mockMvc.perform(post("/401")
+        mockMvc.perform(post("/reviews/seller/401")
                         .contentType("application/json")
                         .content("{\"rating\":6}"))
                 .andExpect(status().isBadRequest());
