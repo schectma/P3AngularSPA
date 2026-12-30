@@ -36,6 +36,7 @@ describe('CreateListing', () => {
     imageUrl: null,
     saleType: 'fixed',
     stockQuantity: 2,
+    isActive: true,
   };
   const listingToEdit: ListingDetail = {
     id: 10,

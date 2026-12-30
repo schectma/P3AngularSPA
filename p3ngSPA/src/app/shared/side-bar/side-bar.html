@@ -23,6 +23,7 @@
     <div class="mt-auto">
 
         @if (isLoggedIn()) {
+            <a class="flex flex-col gap-3" routerLink="/account">
             @if (isAdmin()){
                 <nav class="flex flex-col gap-3">
                     @for (link of adminLinks; track link.path) {
@@ -42,6 +43,7 @@
 
                 <div class="flex items-center gap-3">
                     <div class="flex size-10 items-center justify-center border-2 border-border bg-muted font-mono font-bold">
+                        
                         {{ displayName().charAt(0).toUpperCase() }}
                     </div>
 
@@ -63,7 +65,7 @@
                 >
                     Logout
                 </button>
-            </div>
+            </div></a>
         } @else {
             <a
                 routerLink="/login"

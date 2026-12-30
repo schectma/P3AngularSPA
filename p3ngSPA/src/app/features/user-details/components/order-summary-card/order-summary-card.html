@@ -1,0 +1,33 @@
+<article class="flex h-full flex-col border-2 border-border bg-card shadow-[var(--shadow-sm)]">
+  <header class="space-y-1 border-b-2 border-border p-3 text-sm">
+    <div class="flex justify-between gap-2">
+      <span class="font-bold text-foreground">Order #{{ order().orderId }}</span>
+      <span class="border-2 border-border px-2 font-mono text-xs uppercase text-foreground">
+        {{ order().status === 'paid' ? 'Paid' : 'Pending' }}
+      </span>
+    </div>
+    <p class="text-muted-foreground">{{ order().createdAt | date: 'medium' }}</p>
+    <div class="flex justify-between gap-2">
+      <span class="text-muted-foreground">{{ type() }}</span>
+      <span class="font-mono font-bold text-foreground">{{ order().total | currency }}</span>
+    </div>
+  </header>
+
+  <ul tabindex="0" aria-label="Items in this order" class="max-h-36 overflow-y-auto">
+    @for (item of order().items; track item.listingId) {
+      <li class="flex items-center gap-2 px-3 py-1.5">
+        <div class="h-10 w-10 shrink-0 border border-border bg-muted">
+          @if (item.imageUrl) {
+            <img [src]="item.imageUrl" alt="" class="h-full w-full object-cover" />
+          }
+        </div>
+        <div class="min-w-0 text-xs">
+          <p class="truncate font-semibold text-foreground">{{ item.title }}</p>
+          <p class="truncate text-muted-foreground">{{ item.productName }}</p>
+        </div>
+      </li>
+    } @empty {
+      <li class="px-3 py-2 text-xs text-muted-foreground">No item details.</li>
+    }
+  </ul>
+</article>
