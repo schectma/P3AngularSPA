@@ -165,23 +165,6 @@ class ListingControllerTests {
     }
 
     @Test
-    void decreaseListingStockReturnsUpdatedStockQuantity() throws Exception {
-        when(listingService.decreaseListingStock(7L, 2))
-                .thenReturn(new ListingSummary(
-                        7L, "Used book", ConditionEnum.USED, 12.5,
-                        "Novel", null, SaleTypeEnum.FIXED, 3));
-
-        mockMvc.perform(patch("/listings/7")
-                        .contentType("application/json")
-                        .content("{\"quantity\":2}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(7))
-                .andExpect(jsonPath("$.stockQuantity").value(3));
-
-        verify(listingService).decreaseListingStock(7L, 2);
-    }
-
-    @Test
     void placeBidReturnsUpdatedListingSummary() throws Exception {
         authenticateAs(5L);
         when(listingService.placeBid(7L, 5L, 15.0)).thenReturn(summary(7L, "Auction listing"));

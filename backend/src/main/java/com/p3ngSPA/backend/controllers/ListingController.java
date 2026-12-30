@@ -76,11 +76,6 @@ public class ListingController {
     public ResponseEntity<Listing> getListingById(@PathVariable Long id){
         return ResponseEntity.ok(listingService.findListById(id));
     }
-
-    @PatchMapping("/{id}")
-    public ResponseEntity<ListingSummary> decreaseListingStock(@PathVariable Long id, @RequestBody @Valid StockUpdateRequest req){
-        return ResponseEntity.ok(listingService.decreaseListingStock(id, req.quantity()));
-    }
     
     @PutMapping("/{id}")
     public ResponseEntity<ListingSummary> replaceListingById(@PathVariable Long id, 
