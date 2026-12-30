@@ -63,7 +63,7 @@ public class SecurityConfig {
                         "/sellers/*/reviews", "/sellers/*/listings",
                         "/search", "/user/*", "/register/email-available",
                         "/products", "/products/*", "/products/*/listings",
-                        "/categories", "/health").permitAll()
+                        "/categories", "/health", "/uploads/listings/**").permitAll()
 
                 // Everything else needs a logged-in user
                 .anyRequest().authenticated())

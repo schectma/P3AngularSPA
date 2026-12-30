@@ -7,6 +7,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ListingFilters } from './components/listing-filters/listing-filters';
 import { ListingCard } from './components/listing-card/listing-card';
+import { AuthService } from '../../core/services/auth-service';
 
 @Component({
   imports: [CommonModule, RouterLink, ListingFilters, ListingCard],
@@ -17,7 +18,10 @@ import { ListingCard } from './components/listing-card/listing-card';
 export class Listings {
   private readonly api = inject(ListingApiService);
   private readonly route = inject(ActivatedRoute);
+  private readonly auth = inject(AuthService);
   private readonly initialQuery = this.route.snapshot.queryParamMap.get('search-query')?.trim();
+  
+  readonly isLoggedIn = this.auth.isLoggedIn;
 
   readonly filters = signal<ListingFiltersModel>({
     ...(this.initialQuery ? { query: this.initialQuery } : {}),

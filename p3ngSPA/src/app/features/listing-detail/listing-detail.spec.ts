@@ -1,9 +1,11 @@
+import { computed, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 
 import { ListingApiService } from '../../core/services/listing-api-service';
+import { AuthService, User } from '../../core/services/auth-service';
 import { ListingDetail as ListingDetailData } from '../../core/models/listing.model';
 import { ListingDetail } from './listing-detail';
 
@@ -13,7 +15,11 @@ describe('ListingDetail', () => {
   let listingApi: {
     getListing: ReturnType<typeof vi.fn>;
     resolveAssetUrl: ReturnType<typeof vi.fn>;
+    deleteListing: ReturnType<typeof vi.fn>;
+    placeBid: ReturnType<typeof vi.fn>;
   };
+  let authUser: WritableSignal<User | null>;
+  let router: Router;
 
   const listing: ListingDetailData = {
     id: 7,
@@ -31,19 +37,36 @@ describe('ListingDetail', () => {
   };
 
   beforeEach(async () => {
+    authUser = signal<User | null>({
+      id: 10,
+      email: 'buyer@example.com',
+      displayname: 'Buyer',
+      role: 'user',
+    });
     listingApi = {
       getListing: vi.fn(() => of(listing)),
       resolveAssetUrl: vi.fn((path: string | null | undefined) => path),
+      deleteListing: vi.fn(() => of(undefined)),
+      placeBid: vi.fn(() => of(listing)),
     };
 
     await TestBed.configureTestingModule({
       imports: [ListingDetail],
       providers: [
         { provide: ListingApiService, useValue: listingApi },
+        {
+          provide: AuthService,
+          useValue: {
+            currentUser: authUser.asReadonly(),
+            isLoggedIn: computed(() => authUser() !== null),
+          },
+        },
         provideRouter([]),
       ],
     }).compileComponents();
 
+    router = TestBed.inject(Router);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
     fixture = TestBed.createComponent(ListingDetail);
     fixture.componentRef.setInput('id', 7);
     component = fixture.componentInstance;
@@ -73,5 +96,39 @@ describe('ListingDetail', () => {
 
     component.toggleBidPanel();
     expect(component.bidPanelOpen()).toBe(false);
+  });
+
+  it('identifies the seller and exposes owner controls', () => {
+    authUser.set({
+      id: 9,
+      email: 'seller@example.com',
+      displayname: 'Seller',
+      role: 'user',
+    });
+
+    expect(component.isOwner()).toBe(true);
+    expect(component.canInteractAsBuyer()).toBe(false);
+  });
+
+  it('adds and removes the listing from favorites for a buyer', () => {
+    component.onAddToFavorite();
+    expect(component.isFavorite()).toBe(true);
+
+    component.onAddToFavorite();
+    expect(component.isFavorite()).toBe(false);
+  });
+
+  it('deletes an owned listing and navigates to listings', () => {
+    authUser.set({
+      id: 9,
+      email: 'seller@example.com',
+      displayname: 'Seller',
+      role: 'user',
+    });
+
+    component.onDeleteListing();
+
+    expect(listingApi.deleteListing).toHaveBeenCalledWith(7);
+    expect(router.navigate).toHaveBeenCalledWith(['/listings']);
   });
 });
