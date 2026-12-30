@@ -35,6 +35,7 @@ describe('CreateListing', () => {
     productName: 'Camera',
     imageUrl: null,
     saleType: 'fixed',
+    stockQuantity: 2,
   };
   const listingToEdit: ListingDetail = {
     id: 10,
