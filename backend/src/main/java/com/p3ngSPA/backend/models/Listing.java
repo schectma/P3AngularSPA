@@ -41,7 +41,7 @@ public class Listing {
     private String description;
 
     @Column(name = "price", nullable = false)
-    private double price;
+    private Double price;
 
     @Column(name = "stock_quantity", nullable = false)
     private Integer stockQuantity;
