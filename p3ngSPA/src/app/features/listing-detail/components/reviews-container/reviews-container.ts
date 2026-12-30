@@ -55,7 +55,7 @@ export class ReviewsContainer {
   });
 
   readonly reviewForm = this.formBuilder.nonNullable.group({
-    rating: [5, [Validators.required, Validators.min(1), Validators.max(5)]],
+     rating: [5, [Validators.required, Validators.min(1), Validators.max(5), Validators.pattern(/^[1-5]$/)]],
     comment: ['', [Validators.maxLength(1000)]],
   });
 
@@ -179,6 +179,8 @@ export class ReviewsContainer {
         next: () => {
           this.reviews.update(reviews => reviews.filter(item => item.reviewId !== reviewId));
           this.deletingReviewId.set(null);
+          this.formOpen.set(false);
+          this.editingReviewId.set(null);
         },
         error: error => {
           this.deletingReviewId.set(null);
