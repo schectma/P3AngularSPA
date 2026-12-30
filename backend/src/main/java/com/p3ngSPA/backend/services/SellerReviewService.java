@@ -41,6 +41,9 @@ public class SellerReviewService {
 
     @Transactional
     public ReviewResponse createReview(Long sellerId, Long reviewerId, ReviewRequest req){
+        if (sellerId.equals(reviewerId))
+            throw new IllegalArgumentException("A seller cannot review themselves");
+
         User seller = userRepository.findById(sellerId)
                     .orElseThrow(() -> new UserNotFoundException(sellerId));
         User reviewer = userRepository.findById(reviewerId)
