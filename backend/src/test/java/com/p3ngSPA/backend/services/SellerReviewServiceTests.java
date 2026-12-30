@@ -94,6 +94,17 @@ class SellerReviewServiceTests {
     }
 
     @Test
+    void createReviewRejectsSellerReviewingThemself() {
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> sellerReviewService.createReview(401L, 401L, new ReviewRequest(5, null)));
+
+        assertEquals("A seller cannot review themselves", exception.getMessage());
+        verify(userRepository, never()).findById(any());
+        verify(sellerReviewRepository, never()).saveAndFlush(any(SellerReview.class));
+    }
+
+    @Test
     void createReviewThrowsWhenSellerDoesNotExist() {
         when(userRepository.findById(401L)).thenReturn(Optional.empty());
 
