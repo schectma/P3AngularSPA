@@ -60,7 +60,6 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/login", "/register").permitAll()
                 .requestMatchers(HttpMethod.GET,
                         "/listings", "/listings/*", "/listings/*/bids",
-                        "/seller/*/reviews", "/seller/*/listings",
                         "/sellers/*/reviews", "/sellers/*/listings",
                         "/search", "/user/*", "/register/email-available",
                         "/products", "/products/*", "/products/*/listings",
