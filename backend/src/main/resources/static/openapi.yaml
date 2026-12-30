@@ -199,7 +199,7 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/ServerError'
-    patch:
+    put:
       tags:
         - Listings
       summary: Update own listing. Price changes create alerts. Not allowed once an auction has bids
@@ -252,6 +252,42 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /listings/upload:
+    post:
+      tags:
+        - Listings
+      summary: Upload a listing image
+      operationId: uploadListingImage
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Image uploaded
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - imageUrl
+                properties:
+                  imageUrl:
+                    type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/ServerError'
   /listings/{listingId}/bids:
@@ -966,6 +1002,43 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/ServerError'
+  /{sellerId}:
+    post:
+      tags:
+        - Reviews
+      summary: Review a seller you have bought from or traded with, once per seller
+      operationId: createReview
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/SellerId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/ReviewFields'
+                - type: object
+                  required:
+                    - rating
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
   /sellers/{sellerId}/reviews:
     get:
       tags:
@@ -999,44 +1072,6 @@ paths:
                       - 'null'
         '404':
           $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/ServerError'
-    post:
-      tags:
-        - Reviews
-      summary: Review a seller you have bought from or traded with, once per seller
-      operationId: createReview
-      security:
-        - cookieAuth: []
-      parameters:
-        - $ref: '#/components/parameters/SellerId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              allOf:
-                - $ref: '#/components/schemas/ReviewFields'
-                - type: object
-                  required:
-                    - rating
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Review'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/ServerError'
   /sellers/{sellerId}/listings:
