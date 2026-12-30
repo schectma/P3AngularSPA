@@ -61,10 +61,11 @@ public class ListingController {
         @RequestParam(required = false) String query,
         @RequestParam(required = false) SaleTypeEnum saleType,
         @RequestParam(required = false) ConditionEnum condition,
+        @RequestParam(required = false) Boolean isActive,
         @ParameterObject @PageableDefault(size = 20, sort = "id") Pageable pageable) {
         return ResponseEntity.ok(
                 listingService.findListings(
-                        productId, categoryId, sellerId, minPrice, maxPrice, query, saleType, condition, pageable));
+                        isActive, productId, categoryId, sellerId, minPrice, maxPrice, query, saleType, condition, pageable));
     }
 
     //throws 400 bad request if NewListingRequest validation fails

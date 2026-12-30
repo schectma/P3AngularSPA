@@ -1,0 +1,134 @@
+<section class="min-h-screen bg-background px-4 py-8">
+  <div class="mx-auto max-w-6xl space-y-8">
+    @if (auth.currentUser(); as user) {
+      <!-- Profile -->
+      <section class="border-2 border-border bg-card p-5">
+        <div class="mb-4 flex items-center justify-between">
+          <h1 class="text-2xl font-extrabold text-foreground">Your Profile</h1>
+          @if (!editing()) {
+            <button type="button" (click)="startEdit()"
+              class="border-2 border-border px-4 py-1 font-bold text-foreground">Edit</button>
+          }
+        </div>
+
+        @if (editing()) {
+          <form [formGroup]="form" (ngSubmit)="saveProfile()" class="grid gap-3 sm:grid-cols-3">
+            <label class="text-sm font-semibold text-foreground">Display name
+              <input formControlName="displayname" autocomplete="nickname"
+                class="mt-1 w-full border-2 border-border bg-input px-3 py-2" />
+            </label>
+            <label class="text-sm font-semibold text-foreground">Email
+              <input type="email" formControlName="email" autocomplete="email"
+                class="mt-1 w-full border-2 border-border bg-input px-3 py-2" />
+            </label>
+            <label class="text-sm font-semibold text-foreground">New password (optional)
+              <input type="password" formControlName="password" autocomplete="new-password"
+                class="mt-1 w-full border-2 border-border bg-input px-3 py-2" />
+            </label>
+
+            @if (form.invalid && form.touched) {
+              <p class="text-sm text-red-700 sm:col-span-3 dark:text-red-400">
+                Enter a display name, a valid email and, if changing it, a password of 8 to 72 characters.
+              </p>
+            }
+            @if (profileError()) {
+              <p role="alert" class="text-sm text-red-700 sm:col-span-3 dark:text-red-400">{{ profileError() }}</p>
+            }
+
+            <div class="flex gap-2 sm:col-span-3">
+              <button type="submit" [disabled]="form.invalid || saving()"
+                class="border-2 border-border bg-primary px-4 py-2 font-bold text-primary-foreground disabled:opacity-60">
+                {{ saving() ? 'Saving...' : 'Save' }}
+              </button>
+              <button type="button" (click)="editing.set(false)" [disabled]="saving()"
+                class="border-2 border-border px-4 py-2 text-foreground">Cancel</button>
+            </div>
+          </form>
+        } @else {
+          <dl class="grid gap-3 sm:grid-cols-2">
+            <div>
+              <dt class="text-sm text-muted-foreground">Display name</dt>
+              <dd class="font-semibold text-foreground">{{ user.displayname }}</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-muted-foreground">Email</dt>
+              <dd class="font-semibold text-foreground">{{ user.email }}</dd>
+            </div>
+          </dl>
+        }
+      </section>
+
+      <!-- Listings -->
+      <section aria-labelledby="listings-title">
+        <div class="mb-3 flex items-center justify-between">
+          <h2 id="listings-title" class="text-xl font-bold text-foreground">Your Listings</h2>
+          <select #status aria-label="Filter listings" (change)="setFilter(status.value)"
+            class="border-2 border-border bg-input px-3 py-1 text-foreground">
+            <option value="all">Both</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+
+        @if (listings.isLoading()) {
+          <p class="text-muted-foreground">Loading listings...</p>
+        } @else if (listings.error()) {
+          <p role="alert" class="text-foreground">Could not load your listings.</p>
+        } @else if (listings.hasValue()) {
+          <div class="flex gap-4 overflow-x-auto pb-2">
+            @for (listing of listings.value().content; track listing.id) {
+              <app-listing-card class="w-64 shrink-0" [listing]="listing" />
+            } @empty {
+              <p class="w-full border-2 border-dashed border-border p-6 text-center text-muted-foreground">
+                You have no {{ filter() === 'all' ? '' : filter() }} listings.
+              </p>
+            }
+          </div>
+        }
+
+        @if (listingPages() > 1) {
+          <nav aria-label="Listing pages" class="mt-3 flex items-center justify-center gap-3 text-foreground">
+            <button type="button" (click)="listingPage.set(listingPage() - 1)" [disabled]="listingPage() === 0"
+              class="border-2 border-border px-3 disabled:opacity-60">Previous</button>
+            <span class="font-mono text-sm">{{ listingPage() + 1 }} / {{ listingPages() }}</span>
+            <button type="button" (click)="listingPage.set(listingPage() + 1)"
+              [disabled]="listingPage() + 1 >= listingPages()"
+              class="border-2 border-border px-3 disabled:opacity-60">Next</button>
+          </nav>
+        }
+      </section>
+
+      <!-- Orders -->
+      <section aria-labelledby="orders-title">
+        <h2 id="orders-title" class="mb-3 text-xl font-bold text-foreground">Your Orders</h2>
+
+        @if (orders.isLoading()) {
+          <p class="text-muted-foreground">Loading orders...</p>
+        } @else if (orders.error()) {
+          <p role="alert" class="text-foreground">Could not load your orders.</p>
+        } @else {
+          <div class="flex gap-4 overflow-x-auto pb-2">
+            @for (order of visibleOrders(); track order.orderId) {
+              <app-order-summary-card class="w-72 shrink-0" [order]="order" [viewerId]="user.id" />
+            } @empty {
+              <p class="w-full border-2 border-dashed border-border p-6 text-center text-muted-foreground">
+                You have not placed any orders.
+              </p>
+            }
+          </div>
+        }
+
+        @if (orderPages() > 1) {
+          <nav aria-label="Order pages" class="mt-3 flex items-center justify-center gap-3 text-foreground">
+            <button type="button" (click)="orderPage.set(orderPage() - 1)" [disabled]="orderPage() === 0"
+              class="border-2 border-border px-3 disabled:opacity-60">Previous</button>
+            <span class="font-mono text-sm">{{ orderPage() + 1 }} / {{ orderPages() }}</span>
+            <button type="button" (click)="orderPage.set(orderPage() + 1)"
+              [disabled]="orderPage() + 1 >= orderPages()"
+              class="border-2 border-border px-3 disabled:opacity-60">Next</button>
+          </nav>
+        }
+      </section>
+    }
+  </div>
+</section>

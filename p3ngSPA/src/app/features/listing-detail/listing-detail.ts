@@ -92,6 +92,7 @@ export class ListingDetail {
   );
 
   readonly isAuction = computed(() => this.listing()?.saleType === 'auction');
+  //readonly listingActive = computed(() => this.listing()?.active === true);
 
   readonly formattedCondition = computed(() => {
     const condition = this.listing()?.condition;
