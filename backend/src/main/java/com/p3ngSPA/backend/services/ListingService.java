@@ -46,6 +46,7 @@ public class ListingService {
     private final BidRepository bidRepository;
 
     public Page<ListingSummary> findListings(
+            Boolean isActive,
             Long productId,
             Long categoryId,
             Long sellerId,
@@ -56,7 +57,8 @@ public class ListingService {
             ConditionEnum condition,
             Pageable pageable) {
 
-        Specification<Listing> spec = Specification.where(ListingSpecs.isActive())
+        Specification<Listing> spec = Specification
+                .where(isActive == null ? ListingSpecs.all() : isActive ? ListingSpecs.isActive() : ListingSpecs.isInactive())
                 .and(ListingSpecs.hasProductId(productId))
                 .and(ListingSpecs.hasCategoryId(categoryId))
                 .and(ListingSpecs.hasSellerId(sellerId))
@@ -79,7 +81,8 @@ public class ListingService {
                 listing.getProduct().getName(),
                 listing.getImageUrl(),
                 listing.getSaleType(),
-                listing.getStockQuantity()
+                listing.getStockQuantity(),
+                listing.isActive()
         );
     }
 
