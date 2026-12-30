@@ -1007,44 +1007,6 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/ServerError'
-    post:
-      tags:
-        - Reviews
-      summary: Review a seller you have bought from or traded with, once per seller
-      operationId: createReview
-      security:
-        - cookieAuth: []
-      parameters:
-        - $ref: '#/components/parameters/SellerId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              allOf:
-                - $ref: '#/components/schemas/ReviewFields'
-                - type: object
-                  required:
-                    - rating
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Review'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '500':
-          $ref: '#/components/responses/ServerError'
   /sellers/{sellerId}/listings:
     get:
       tags:
@@ -1099,6 +1061,43 @@ paths:
                       $ref: '#/components/schemas/Review'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /reviews/seller/{sellerId}:
+    post:
+      tags:
+        - Reviews
+      summary: Create a review for a seller
+      operationId: createReview
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/SellerId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/ReviewFields'
+                - type: object
+                  required:
+                    - rating
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/ServerError'
   /reviews/{reviewId}:
