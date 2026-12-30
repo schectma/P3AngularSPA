@@ -1,0 +1,77 @@
+<section class="min-h-screen bg-background px-4 py-8">
+  <div class="mx-auto max-w-6xl">
+    <h1 class="mb-6 text-3xl font-extrabold tracking-tight text-foreground">Checkout</h1>
+
+    <div class="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
+      <!-- Left: payment and address -->
+      <form [formGroup]="form" (ngSubmit)="placeOrder()" novalidate class="order-2 space-y-6 lg:order-1">
+        @for (section of sections; track section.title) {
+          <fieldset class="border-2 border-border bg-card p-5">
+            <legend class="px-2 text-xl font-bold text-foreground">{{ section.title }}</legend>
+
+            @if ($first) {
+              <p class="mb-4 text-sm text-muted-foreground">
+                Demo only: do not enter real card details.
+              </p>
+            }
+
+            <div class="grid gap-4 sm:grid-cols-2">
+              @for (field of section.fields; track field.key) {
+                <div [class.sm:col-span-2]="field.wide">
+                  <label [for]="field.key" class="mb-1.5 block text-sm font-semibold text-foreground">
+                    {{ field.label }}
+                  </label>
+                  <input [id]="field.key" type="text" [formControlName]="field.key"
+                    [attr.autocomplete]="field.auto"
+                    [attr.aria-invalid]="showError(field.key)"
+                    class="w-full border-2 border-border bg-input px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
+                  @if (showError(field.key)) {
+                    <p class="mt-1 font-mono text-xs text-red-700 dark:text-red-400">{{ field.error }}</p>
+                  }
+                </div>
+              }
+            </div>
+          </fieldset>
+        }
+
+        <button type="submit" [disabled]="form.invalid || cart.items().length === 0"
+          class="w-full border-2 border-border bg-primary px-5 py-3 text-sm font-bold uppercase tracking-wider text-primary-foreground shadow-[var(--shadow-sm)] disabled:cursor-not-allowed disabled:opacity-60">
+          Place Order
+        </button>
+      </form>
+
+      <!-- Right: read-only order summary -->
+      <aside aria-label="Order summary"
+        class="order-1 border-2 border-border bg-card shadow-[var(--shadow-sm)] lg:sticky lg:top-4 lg:order-2">
+        <div class="flex justify-between border-b-2 border-border px-4 py-3">
+          <h2 class="font-bold text-foreground">Order Summary</h2>
+          <a routerLink="/cart" class="text-sm text-foreground underline">Edit cart</a>
+        </div>
+
+        <ul tabindex="0" class="max-h-80 divide-y divide-border overflow-y-auto">
+          @for (item of cart.items(); track item.itemId) {
+            <li class="flex items-center gap-3 px-4 py-3">
+              <div class="flex h-14 w-14 shrink-0 items-center justify-center border-2 border-border bg-muted">
+                @if (item.imageUrl) {
+                  <img [src]="item.imageUrl" alt="" class="h-full w-full object-cover" />
+                }
+              </div>
+              <div class="min-w-0 flex-1 text-sm text-foreground">
+                <p class="truncate font-semibold">{{ item.title }}</p>
+                <p class="text-muted-foreground">Qty {{ item.quantity }}</p>
+              </div>
+              <span class="font-mono text-sm text-foreground">{{ item.price * item.quantity | currency }}</span>
+            </li>
+          } @empty {
+            <li class="px-4 py-3 text-sm text-muted-foreground">Your cart is empty.</li>
+          }
+        </ul>
+
+        <div class="flex justify-between border-t-2 border-border px-4 py-3 font-bold text-foreground">
+          <span>Subtotal</span>
+          <span class="font-mono">{{ cart.subtotal() | currency }}</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>

@@ -12,11 +12,13 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: 'create-listing', loadComponent: () => import('./features/create-listing/create-listing').then(m => m.CreateListing)},
+      { path: 'checkout', loadComponent: () => import('./features/checkout/checkout').then(m => m.Checkout)},
+      { path: 'cart', loadComponent: () => import('./features/cart/cart').then(m => m.Cart)},
         ],
     },
     {
     path: '',
-    canActivate: [authGuard, adminGuard],
+    canActivate: [adminGuard],
     children: [
       { path: 'catalog', loadComponent: () => import('./features/admin/catalog/catalog').then(m => m.Catalog)},
         ],
