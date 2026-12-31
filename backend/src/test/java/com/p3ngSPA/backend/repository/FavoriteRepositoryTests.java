@@ -80,6 +80,7 @@ class FavoriteRepositoryTests {
 
         assertEquals(userId, retrieved.getUser().getId());
         assertEquals(listingId, retrieved.getListing().getId());
+        assertFalse(retrieved.isPriceAlert());
         assertNotNull(retrieved.getCreatedAt());
     }
 
