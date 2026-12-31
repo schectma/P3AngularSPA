@@ -36,9 +36,6 @@ public class Favorite {
     @EqualsAndHashCode.Exclude
     private Listing listing;
 
-    @Column(name = "price_alert", nullable = false)
-    private boolean priceAlert = false;
-
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
