@@ -4,7 +4,7 @@
         [isCollapsed]="isSidebarCollapsed()"
         (toggle)="toggleSidebar()"
     />
-  }
+
     <main
         class="min-h-screen transition-[margin] duration-100"
         [class.ml-64]="!isSidebarCollapsed()"
@@ -13,4 +13,8 @@
             <router-outlet />
         </div>
     </main>
+  } @else {
+    <router-outlet />
+  }
+    
 </div>
