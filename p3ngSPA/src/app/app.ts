@@ -3,6 +3,7 @@ import { NavigationEnd, RouterOutlet, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { SideBar } from './shared/side-bar/side-bar';
+import { CartButton } from './shared/cart-button/cart-button';
 
 import { ListingApiService } from './core/services/listing-api-service';
 
@@ -10,7 +11,7 @@ const ROUTES_WITHOUT_NAV = ['/login'];
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, SideBar],
+  imports: [RouterOutlet, SideBar, CartButton],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
