@@ -32,7 +32,7 @@ public class CartServiceImpl implements CartService {
         return this.itemRepository.save(item);
     }
 
-    public CartItem changeCartItemQuantity(Long itemID, Integer quantity){
+    public CartItem updateCartItemQuantity(Long itemID, Integer quantity){
         CartItem item = this.itemRepository.findById(itemID).orElseThrow(() -> new RuntimeException("No cart item with ID " + itemID + " exists!"));
         item.setQuantity(quantity);
         return this.itemRepository.save(item);
