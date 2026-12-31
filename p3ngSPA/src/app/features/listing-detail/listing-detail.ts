@@ -24,6 +24,7 @@ export class ListingDetail {
   private readonly router = inject(Router);
 
   readonly id = input.required<string | number>();
+  readonly isAdmin = this.auth.isAdmin;
 
   readonly loading = signal(true);
   readonly errorMessage = signal<string | null>(null);
