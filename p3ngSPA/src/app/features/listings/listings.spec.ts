@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, isActive, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 
@@ -72,12 +72,13 @@ describe('Listings', () => {
     component.onFiltersChange({ categoryId: 2, condition: 'used' });
     await fixture.whenStable();
 
-    expect(component.filters()).toEqual({ categoryId: 2, condition: 'used', page: 0, size: 20 });
+    expect(component.filters()).toEqual({ categoryId: 2, condition: 'used', page: 0, size: 20, isActive: true});
     expect(listingsApi.getListings).toHaveBeenLastCalledWith({
       categoryId: 2,
       condition: 'used',
       page: 0,
       size: 20,
+      isActive: true,
     });
   });
 
