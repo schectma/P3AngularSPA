@@ -23,6 +23,7 @@ export const routes: Routes = [
     },
     {
       path: 'admin/orders',
+      canActivate: [authGuard, adminGuard],
       loadComponent: () =>
         import('./features/admin-orders/admin-orders')
           .then(m => m.AdminOrders),
