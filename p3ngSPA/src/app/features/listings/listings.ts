@@ -63,6 +63,7 @@ export class Listings {
       ...next,
       page: 0,
       size: prev.size ?? 20,
+      isActive: true,
     }));
   }
 

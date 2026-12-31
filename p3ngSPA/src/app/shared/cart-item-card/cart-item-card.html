@@ -1,37 +1,95 @@
-<article class="relative flex flex-col gap-4 border-2 border-border bg-card p-3 shadow-[var(--shadow-sm)] sm:flex-row sm:justify-between">
-  <!-- Cover, or the title when there is no image -->
-  <div class="mr-12 flex aspect-[5/3] w-full max-w-xs items-center justify-center border-2 border-border bg-muted text-center sm:mr-0">
+<article
+  class="relative flex flex-col gap-4 border-2 border-border bg-card p-4 shadow-[var(--shadow-sm)] transition-shadow hover:shadow-[var(--shadow-md)] sm:flex-row sm:items-center sm:justify-between"
+>
+  <!-- Product Image -->
+  <div class="flex aspect-[5/3] w-full max-w-xs shrink-0 items-center justify-center overflow-hidden border-2 border-border bg-muted">
     @if (item().imageUrl) {
-      <img [src]="item().imageUrl" [alt]="item().title" class="h-full w-full object-cover" />
+      <img
+        [src]="item().imageUrl"
+        [alt]="item().title"
+        class="h-full w-full object-cover"
+      />
     } @else {
-      <span class="px-3 font-bold text-foreground">{{ item().title }}</span>
+      <span class="px-4 text-center text-sm font-bold text-foreground">
+        {{ item().title }}
+      </span>
     }
   </div>
 
-  <button type="button" (click)="cart.remove(item().itemId)"
+  <!-- Product Information -->
+  <div class="flex min-w-0 flex-1 flex-col gap-2 sm:px-4">
+    <p class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+      Shopping Cart Item
+    </p>
+
+    <h2 class="text-lg font-bold leading-snug text-foreground">
+      {{ item().title }}
+    </h2>
+
+    <p class="font-mono text-xs text-muted-foreground">
+      Unit Price: {{ item().price | currency }}
+    </p>
+
+    <p class="font-mono text-xs text-muted-foreground">
+      {{ item().stock }} available in stock
+    </p>
+  </div>
+
+  <!-- Remove Item -->
+  <button
+    type="button"
+    (click)="cart.remove(item().itemId)"
+    [disabled]="cart.busy()"
     [attr.aria-label]="'Remove ' + item().title"
-    class="absolute right-2 top-2 h-10 w-10 border-2 border-border font-bold text-foreground">
+    class="absolute right-2 top-2 flex h-9 w-9 cursor-pointer items-center justify-center border-2 border-border bg-destructive font-mono text-sm font-bold text-destructive-foreground shadow-[var(--shadow-2xs)] transition-transform active:translate-x-[2px] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-50 sm:right-3 sm:top-3"
+  >
     X
   </button>
 
-  <div class="flex flex-col items-start gap-4 sm:items-end sm:pt-14">
-    <div class="flex items-center gap-3">
-      <button type="button" aria-label="Decrease quantity"
-        (click)="cart.setQuantity(item().itemId, item().quantity - 1)"
-        [disabled]="item().quantity <= 1"
-        class="h-10 w-10 border-2 border-border font-bold text-foreground disabled:opacity-60">
-        &lt;
-      </button>
-      <span class="min-w-8 text-center font-mono text-foreground" aria-live="polite">
-        {{ item().quantity }}
-      </span>
-      <button type="button" aria-label="Increase quantity"
-        (click)="cart.setQuantity(item().itemId, item().quantity + 1)"
-        [disabled]="item().quantity >= item().stock"
-        class="h-10 w-10 border-2 border-border font-bold text-foreground disabled:opacity-60">
-        &gt;
-      </button>
+  <!-- Quantity & Total -->
+  <div class="flex flex-row items-center justify-between gap-4 border-t-2 border-border pt-3 sm:min-w-40 sm:flex-col sm:items-end sm:justify-center sm:border-l-2 sm:border-t-0 sm:py-3 sm:pl-5 sm:pr-1">
+    <div>
+      <p class="mb-2 font-mono text-[11px] font-bold uppercase tracking-wider text-muted-foreground sm:text-right">
+        Quantity
+      </p>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          aria-label="Decrease quantity"
+          (click)="cart.setQuantity(item(), item().quantity - 1)"
+          [disabled]="cart.busy() || item().quantity <= 1"
+          class="flex h-9 w-9 cursor-pointer items-center justify-center border-2 border-border bg-muted font-mono text-sm font-bold text-foreground shadow-[var(--shadow-2xs)] transition-transform active:translate-x-[2px] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          -
+        </button>
+
+        <span
+          class="min-w-8 text-center font-mono text-sm font-bold text-foreground"
+          aria-live="polite"
+        >
+          {{ item().quantity }}
+        </span>
+
+        <button
+          type="button"
+          aria-label="Increase quantity"
+          (click)="cart.setQuantity(item(), item().quantity + 1)"
+          [disabled]="cart.busy() || item().quantity >= item().stock"
+          class="flex h-9 w-9 cursor-pointer items-center justify-center border-2 border-border bg-muted font-mono text-sm font-bold text-foreground shadow-[var(--shadow-2xs)] transition-transform active:translate-x-[2px] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          +
+        </button>
+      </div>
     </div>
-    <p class="font-mono text-lg text-foreground">{{ item().price * item().quantity | currency }}</p>
+
+    <div class="text-right">
+      <p class="mb-1 font-mono text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+        Item Total
+      </p>
+      <p class="font-mono text-xl font-extrabold text-primary">
+        {{ item().price * item().quantity | currency }}
+      </p>
+    </div>
   </div>
 </article>
