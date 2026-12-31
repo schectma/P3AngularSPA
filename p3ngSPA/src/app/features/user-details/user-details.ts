@@ -1,10 +1,11 @@
 import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { firstValueFrom } from 'rxjs';
+import { FormBuilder, ReactiveFormsModule, Validators, AsyncValidatorFn } from '@angular/forms';
+import { firstValueFrom, timer, switchMap, map, catchError, of } from 'rxjs';
 import { AuthService } from '../../core/services/auth-service';
 import { ListingCard } from '../../shared/listing-card/listing-card';
 import { OrderSummary, OrderSummaryCard } from './components/order-summary-card/order-summary-card';
+import { UpdateUserData } from '../../core/services/auth-service';
 
 type Filter = 'all' | 'active' | 'inactive';
 type OrderRole = 'buyer' | 'seller';
@@ -35,11 +36,42 @@ export class UserDetails {
   protected readonly editing = signal(false);
   protected readonly saving = signal(false);
   protected readonly profileError = signal<string | null>(null);
+  
   protected readonly form = this.fb.nonNullable.group({
-    displayname: ['', [Validators.required, Validators.maxLength(50)]],
+    displayname: ['', [Validators.required, Validators.pattern(/.*\S.*/), Validators.maxLength(50)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
-    password: ['', [Validators.minLength(8), Validators.maxLength(72)]],
-  });
+    currentPassword: ['', Validators.required],
+    newPassword: ['', [Validators.minLength(8), Validators.maxLength(72), this.auth.passwordExcludesWhitespace]],
+    repeatPassword: [''],
+    }, { validators: this.auth.newPasswordsMatch }
+  );
+
+  private readonly messages: Record<string, Record<string, string>> = {
+    displayname: {
+      required: 'Display name is required.',
+      pattern: 'Display name cannot be blank.',
+      maxlength: 'Display name cannot exceed 50 characters.',
+    },
+    email: {
+      required: 'Email is required.',
+      email: 'Enter a valid email address.',
+      maxlength: 'Email is too long.',
+      emailTaken: 'That email is already in use.',
+    },
+    currentPassword: {
+      required: 'Current password is required.',
+    },
+    newPassword: {
+      minlength: 'Password must be at least 8 characters.',
+      maxlength: 'Password cannot exceed 72 characters.',
+      noWhitespace: 'Password cannot include whitespace characters.',
+    },
+    repeatPassword: {
+      required: 'Please confirm your new password.',
+    },
+  };
+
+
 
   protected readonly filter = signal<Filter>('all');
   protected readonly listingPage = signal(0);
@@ -106,32 +138,88 @@ export class UserDetails {
   startEdit() {
     const user = this.auth.currentUser();
     if (!user) return;
-    this.form.setValue({ displayname: user.displayname, email: user.email, password: '' });
+    this.form.setValue({ displayname: user.displayname, email: user.email, currentPassword: '' , newPassword: '', repeatPassword: '' });
     this.profileError.set(null);
     this.editing.set(true);
   }
 
   async saveProfile() {
-    if (this.form.invalid || this.saving()) return;
-    const { displayname, email, password } = this.form.getRawValue();
+    if (this.saving()) return;
+
+    this.form.markAllAsTouched();
+
+    if (this.form.invalid) return;
+
+    const user = this.auth.currentUser();
+    if (!user) return;
+
+    const {
+      displayname,
+      email,
+      currentPassword,
+      newPassword,
+    } = this.form.getRawValue();
+
+    const data: UpdateUserData = {
+      currentPassword,
+    };
+
+    if (displayname.trim() !== user.displayname) {
+      data.displayname = displayname.trim();
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (normalizedEmail !== user.email.toLowerCase()) {
+      data.email = normalizedEmail;
+    }
+
+    if (newPassword) {
+      data.newPassword = newPassword;
+    }
+
+    if (Object.keys(data).length === 1) {
+      this.profileError.set('No profile changes were made.');
+      return;
+    }
+
     this.saving.set(true);
     this.profileError.set(null);
+
     try {
-      await firstValueFrom(
-        this.http.patch('/api/user', {
-          displayname: displayname.trim(),
-          email: email.trim(),
-          ...(password ? { password } : {}),
-        }),
-      );
-      await this.auth.restoreSession(); // reload the updated user
+      const result = await this.auth.updateUser(data);
+
+      if (!result.ok) {
+        this.profileError.set(result.error ?? 'Update failed.');
+        return;
+      }
+
+      this.form.controls.currentPassword.reset();
+      this.form.controls.newPassword.reset();
+      this.form.controls.repeatPassword.reset();
+
       this.editing.set(false);
-    } catch (err) {
-      this.profileError.set(
-        (err instanceof HttpErrorResponse && err.error?.error?.message) || 'Update failed.',
-      );
     } finally {
       this.saving.set(false);
     }
+  }
+
+  protected errorFor(name: string): string | null {
+    const control = this.form.get(name);
+    if (!control?.touched) return null;
+
+    if (control.errors) {
+      const key = Object.keys(control.errors)[0];
+      return this.messages[name]?.[key] ?? 'This value is not valid.';
+    }
+
+    if (
+      name === 'repeatPassword' &&
+      this.form.hasError('passwordMismatch')
+    ) {
+      return 'Passwords do not match.';
+    }
+
+    return null;
   }
 }

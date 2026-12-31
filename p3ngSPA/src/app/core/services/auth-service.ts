@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Service, computed, inject, signal } from '@angular/core';
 import { Observable, firstValueFrom, map } from 'rxjs';
+import { AbstractControl, ValidationErrors } from '@angular/forms';
 
 export interface User {
   id: number;
@@ -13,6 +14,13 @@ export interface RegisterData {
   email: string;
   displayname: string;
   password: string;
+}
+
+export interface UpdateUserData {
+  currentPassword: string;
+  displayname?: string;
+  email?: string;
+  newPassword?: string;
 }
 
 export interface AuthResult {
@@ -29,7 +37,7 @@ interface ApiError {
 
 const API = '/api';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly user = signal<User | null>(null);
@@ -84,6 +92,23 @@ export class AuthService {
     }
   }
 
+  async updateUser(data: UpdateUserData): Promise<AuthResult> {
+    try {
+      const updatedUser = await firstValueFrom(
+        this.http.patch<User>(`${API}/user`, data),
+      );
+
+      this.user.set(updatedUser);
+
+      return { ok: true };
+    } catch (err) {
+      return {
+        ok: false,
+        error: this.messageFor(err, 'Could not update your profile.'),
+      };
+    }
+  }
+
   async logout(): Promise<AuthResult> {
     try {
       await firstValueFrom(this.http.post<void>(`${API}/logout`, null));
@@ -111,4 +136,21 @@ export class AuthService {
     }
     return body?.message ?? fallback;
   }
+
+  passwordsMatch(group: AbstractControl): ValidationErrors | null {
+    return group.get('password')?.value === group.get('repeatPassword')?.value
+      ? null
+      : { passwordMismatch: true };
+  }
+
+  newPasswordsMatch(group: AbstractControl): ValidationErrors | null {
+    return group.get('newPassword')?.value === group.get('repeatPassword')?.value
+      ? null
+      : { passwordMismatch: true };
+  }
+
+  passwordExcludesWhitespace(control: AbstractControl): ValidationErrors | null {
+    return /\s/.test(control.value ?? '') ? { noWhitespace: true } : null;
+  }
+
 }
