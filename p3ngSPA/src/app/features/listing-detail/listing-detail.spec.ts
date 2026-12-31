@@ -6,6 +6,8 @@ import { vi } from 'vitest';
 
 import { ListingApiService } from '../../core/services/listing-api-service';
 import { AuthService, User } from '../../core/services/auth-service';
+import { ReviewApiService } from '../../core/services/review-api-service';
+import { SellerApiService } from '../../core/services/seller-api-service';
 import { ListingDetail as ListingDetailData } from '../../core/models/listing.model';
 import { ListingDetail } from './listing-detail';
 
@@ -17,6 +19,12 @@ describe('ListingDetail', () => {
     resolveAssetUrl: ReturnType<typeof vi.fn>;
     deleteListing: ReturnType<typeof vi.fn>;
     placeBid: ReturnType<typeof vi.fn>;
+  };
+  const sellerApi = { getSellerReviews: vi.fn(() => of([])) };
+  const reviewApi = {
+    createReview: vi.fn(),
+    updateReview: vi.fn(),
+    deleteReview: vi.fn(),
   };
   let authUser: WritableSignal<User | null>;
   let router: Router;
@@ -54,6 +62,8 @@ describe('ListingDetail', () => {
       imports: [ListingDetail],
       providers: [
         { provide: ListingApiService, useValue: listingApi },
+        { provide: SellerApiService, useValue: sellerApi },
+        { provide: ReviewApiService, useValue: reviewApi },
         {
           provide: AuthService,
           useValue: {

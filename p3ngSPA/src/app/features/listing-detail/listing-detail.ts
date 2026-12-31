@@ -10,10 +10,11 @@ import type {
   BidResponse,
 } from '../../core/models/listing.model';
 import { BiddingPanel } from './components/bidding-panel/bidding-panel';
+import { ReviewsContainer } from './components/reviews-container/reviews-container';
 import { AuthService } from '../../core/services/auth-service';
 
 @Component({
-  imports: [CommonModule, RouterLink, BiddingPanel],
+  imports: [CommonModule, RouterLink, BiddingPanel, ReviewsContainer],
   selector: 'app-listing-detail',
   styleUrl: './listing-detail.css',
   templateUrl: './listing-detail.html',
@@ -80,10 +81,11 @@ export class ListingDetail {
     () => this.isLoggedIn() && !!this.listing() && !this.isOwner()
   );
 
-  readonly placeholderRating = signal<{ score: number | null; count: number }>({
-    score: null,
-    count: 0,
-  });
+  readonly placeholderRating = signal<number | null>(null);
+
+  onAverageRatingChange(averageRating: number | null): void {
+    this.placeholderRating.set(averageRating);
+  }
 
   readonly resolvedImageUrl = computed(() =>
     this.api.resolveAssetUrl(this.listing()?.imageUrl)
