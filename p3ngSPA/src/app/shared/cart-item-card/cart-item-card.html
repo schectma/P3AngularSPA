@@ -5,7 +5,7 @@
   <div class="flex aspect-[5/3] w-full max-w-xs shrink-0 items-center justify-center overflow-hidden border-2 border-border bg-muted">
     @if (item().imageUrl) {
       <img
-        [src]="item().imageUrl"
+        [src]="'/api' + item().imageUrl"
         [alt]="item().title"
         class="h-full w-full object-cover"
       />
@@ -18,9 +18,9 @@
 
   <!-- Product Information -->
   <div class="flex min-w-0 flex-1 flex-col gap-2 sm:px-4">
-    <p class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-      Shopping Cart Item
-    </p>
+    <!-- <p class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+      {{  }}
+    </p> -->
 
     <h2 class="text-lg font-bold leading-snug text-foreground">
       {{ item().title }}
@@ -31,7 +31,7 @@
     </p>
 
     <p class="font-mono text-xs text-muted-foreground">
-      {{ item().stock }} available in stock
+      {{ item().stock }} in stock
     </p>
   </div>
 
