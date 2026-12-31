@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CartService } from '../../core/services/cart-service';
 import { CartItemCard } from '../../shared/cart-item-card/cart-item-card';
@@ -9,6 +9,10 @@ import { CartItemCard } from '../../shared/cart-item-card/cart-item-card';
   imports: [CurrencyPipe, RouterLink, CartItemCard],
   templateUrl: './cart.html',
 })
-export class Cart {
+export class Cart implements OnInit {
   protected readonly cart = inject(CartService);
+
+  ngOnInit() {
+    void this.cart.load();
+  }
 }
