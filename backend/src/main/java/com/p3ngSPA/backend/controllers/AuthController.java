@@ -6,21 +6,27 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.web.context.SecurityContextRepository;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.AuthenticationException;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
+import com.p3ngSPA.backend.models.User;
 import com.p3ngSPA.backend.repository.UserRepository;
 import com.p3ngSPA.backend.security.UserDetailsAdapter;
-import com.p3ngSPA.backend.models.User;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -79,16 +85,44 @@ public class AuthController {
     }
 
     @GetMapping("/user")
-    UserResponse me(@AuthenticationPrincipal UserDetailsAdapter user) {
+    public ResponseEntity<UserResponse> me(@AuthenticationPrincipal UserDetailsAdapter user) {
         String role = user.getAuthorities().stream()
                 .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority())) ? "admin" : "user";
-        return new UserResponse(user.getId(), user.getUsername(), user.getDisplayName(), role);
+
+        UserResponse response = new UserResponse(
+                user.getId(),
+                user.getUsername(),
+                user.getDisplayName(),
+                role
+        );
+
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/user/{id}")
+    public ResponseEntity<UserResponse> getUserById(
+            @PathVariable Long id) {
+
+        UserResponse response = users.findById(id).map(user -> new UserResponse(
+                        user.getId(),
+                        user.getEmail(),
+                        user.getDisplayName(),
+                        "user"
+                ))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/register/email-available")
-    Map<String, Boolean> emailAvailable(@RequestParam String email) {
+    public ResponseEntity<Map<String, Boolean>> emailAvailable(
+            @RequestParam String email) {
+
         String normalized = email.trim().toLowerCase(Locale.ROOT);
-        return Map.of("available", !users.existsByEmail(normalized));
+
+        return ResponseEntity.ok(
+                Map.of("available", !users.existsByEmail(normalized))
+        );
     }
 
 

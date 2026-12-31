@@ -97,38 +97,86 @@
           </nav>
         }
       </section>
-
+      
       <!-- Orders -->
       <section aria-labelledby="orders-title">
-        <h2 id="orders-title" class="mb-3 text-xl font-bold text-foreground">Your Orders</h2>
+
+        <div class="mb-3 flex items-center justify-between">
+          <h2 id="orders-title" class="text-xl font-bold text-foreground">
+            Your Orders
+          </h2>
+
+          <select
+            #orderRole
+            aria-label="Filter orders"
+            [value]="this.orderRole()"
+            (change)="setOrderRole(orderRole.value === 'seller' ? 'seller' : 'buyer')"
+            class="border-2 border-border bg-input px-3 py-1 text-foreground"
+          >
+            <option value="buyer">Purchased</option>
+            <option value="seller">Sold</option>
+          </select>
+        </div>
 
         @if (orders.isLoading()) {
           <p class="text-muted-foreground">Loading orders...</p>
         } @else if (orders.error()) {
-          <p role="alert" class="text-foreground">Could not load your orders.</p>
+          <p role="alert" class="text-foreground">
+            Could not load your orders.
+          </p>
         } @else {
           <div class="flex gap-4 overflow-x-auto pb-2">
+
             @for (order of visibleOrders(); track order.orderId) {
-              <app-order-summary-card class="w-72 shrink-0" [order]="order" [viewerId]="user.id" />
+              <app-order-summary-card
+                class="w-72 shrink-0"
+                [order]="order"
+                [viewerId]="user.id"
+              />
             } @empty {
               <p class="w-full border-2 border-dashed border-border p-6 text-center text-muted-foreground">
-                You have not placed any orders.
+                @if (this.orderRole() === 'seller') {
+                  You have not sold any items yet.
+                } @else {
+                  You have not placed any orders.
+                }
               </p>
             }
+
           </div>
         }
 
         @if (orderPages() > 1) {
-          <nav aria-label="Order pages" class="mt-3 flex items-center justify-center gap-3 text-foreground">
-            <button type="button" (click)="orderPage.set(orderPage() - 1)" [disabled]="orderPage() === 0"
-              class="border-2 border-border px-3 disabled:opacity-60">Previous</button>
-            <span class="font-mono text-sm">{{ orderPage() + 1 }} / {{ orderPages() }}</span>
-            <button type="button" (click)="orderPage.set(orderPage() + 1)"
+          <nav
+            aria-label="Order pages"
+            class="mt-3 flex items-center justify-center gap-3 text-foreground"
+          >
+            <button
+              type="button"
+              (click)="orderPage.update(page => page - 1)"
+              [disabled]="orderPage() === 0"
+              class="border-2 border-border px-3 disabled:opacity-60"
+            >
+              Previous
+            </button>
+
+            <span class="font-mono text-sm">
+              {{ orderPage() + 1 }} / {{ orderPages() }}
+            </span>
+
+            <button
+              type="button"
+              (click)="orderPage.update(page => page + 1)"
               [disabled]="orderPage() + 1 >= orderPages()"
-              class="border-2 border-border px-3 disabled:opacity-60">Next</button>
+              class="border-2 border-border px-3 disabled:opacity-60"
+            >
+              Next
+            </button>
           </nav>
         }
+
       </section>
+
     }
   </div>
 </section>
