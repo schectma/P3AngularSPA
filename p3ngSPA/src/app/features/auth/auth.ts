@@ -7,16 +7,6 @@ import { AuthService } from '../../core/services/auth-service';
 
 type Mode = 'login' | 'register';
 
-function passwordsMatch(group: AbstractControl): ValidationErrors | null {
-  return group.get('password')?.value === group.get('repeatPassword')?.value
-    ? null
-    : { passwordMismatch: true };
-}
-
-function passwordExcludesWhitespace(control: AbstractControl): ValidationErrors | null {
-  return /\s/.test(control.value ?? '') ? { noWhitespace: true } : null;
-}
-
 @Component({
   imports: [ReactiveFormsModule],
   selector: 'app-auth',
@@ -58,11 +48,11 @@ export class Auth {
       displayName: ['', [Validators.required, Validators.pattern(/.*\S.*/), Validators.maxLength(50)]],
       password: ['', [
         Validators.required, Validators.minLength(8), Validators.maxLength(72),
-        passwordExcludesWhitespace,
+        this.auth.passwordExcludesWhitespace,
       ]],
       repeatPassword: ['', [Validators.required]],
     },
-    { validators: passwordsMatch },
+    { validators: this.auth.passwordsMatch },
   );
 
   private readonly emailStatus = toSignal(this.registerForm.controls.email.statusChanges);
@@ -161,4 +151,5 @@ export class Auth {
     const safe = url && url.startsWith('/') && !url.startsWith('//') ? url : '/home';
     return this.router.navigateByUrl(safe, { replaceUrl: true });
   }
+
 }

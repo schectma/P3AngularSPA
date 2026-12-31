@@ -17,6 +17,7 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.p3ngSPA.backend.dto.UpdateUserRequest;
 import com.p3ngSPA.backend.models.User;
 import com.p3ngSPA.backend.repository.UserRepository;
 import com.p3ngSPA.backend.security.UserDetailsAdapter;
@@ -123,6 +125,61 @@ public class AuthController {
         return ResponseEntity.ok(
                 Map.of("available", !users.existsByEmail(normalized))
         );
+    }
+
+    @PatchMapping("/user")
+    public ResponseEntity<UserResponse> updateUser(
+            @AuthenticationPrincipal UserDetailsAdapter authenticatedUser,
+            @Valid @RequestBody UpdateUserRequest request) {
+
+        User user = users.findById(authenticatedUser.getId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "User not found"));
+
+        // Verify the current password before making any changes.
+        if (!encoder.matches(request.currentPassword(), user.getPasswordHash())) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED, "Incorrect current password");
+        }
+
+        // Normalize and validate the requested email.
+        String email = request.email() == null
+                ? null
+                : request.email().trim().toLowerCase(Locale.ROOT);
+
+        // Check email availability before modifying the user.
+        if (email != null && !email.isBlank()
+                && !email.equalsIgnoreCase(user.getEmail())
+                && users.existsByEmail(email)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Email already registered");
+        }
+
+        // Apply requested changes.
+        if (request.displayname() != null && !request.displayname().isBlank()) {
+            user.setDisplayName(request.displayname().trim());
+        }
+
+        if (email != null && !email.isBlank()) {
+            user.setEmail(email);
+        }
+
+        if (request.newPassword() != null) {
+            user.setPasswordHash(encoder.encode(request.newPassword()));
+        }
+
+        User updatedUser = users.save(user);
+
+        String role = authenticatedUser.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()))
+                ? "admin" : "user";
+
+        return ResponseEntity.ok(new UserResponse(
+                updatedUser.getId(),
+                updatedUser.getEmail(),
+                updatedUser.getDisplayName(),
+                role
+        ));
     }
 
 
