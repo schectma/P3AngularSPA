@@ -11,6 +11,7 @@ import com.p3ngSPA.backend.exception.ProductNotFoundException;
 import com.p3ngSPA.backend.models.Category;
 import com.p3ngSPA.backend.models.Product;
 import com.p3ngSPA.backend.repository.CategoryRepository;
+import com.p3ngSPA.backend.repository.ListingRepository;
 import com.p3ngSPA.backend.repository.ProductRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final ListingRepository listingRepository;
 
     public List<Product> findAllProducts(){
         return productRepository.findAll();
@@ -43,6 +45,7 @@ public class ProductService {
         return saved;
     }
 
+    @Transactional
     public Product updateProduct(Long id, ProductRequest req){
         Product product = productRepository.findById(id)
                             .orElseThrow(() -> new ProductNotFoundException(id));
@@ -56,10 +59,16 @@ public class ProductService {
         return productRepository.saveAndFlush(product);
     }
 
+    @Transactional
     public void deleteProduct(Long id){
         if(!productRepository.existsById(id)){
             throw new ProductNotFoundException(id);
         }
         productRepository.deleteById(id);
+    }
+
+    @Transactional
+    public void clearListings(Long productId) {
+        listingRepository.deleteByProductId(productId);
     }
 }

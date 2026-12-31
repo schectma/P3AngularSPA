@@ -1,0 +1,112 @@
+<section class="border-2 border-border bg-card p-5 shadow-[var(--shadow-sm)] sm:p-6">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-border pb-3">
+    <div>
+      <h2 class="font-mono text-xs font-bold uppercase tracking-wider text-foreground">Seller Reviews</h2>
+      <p class="mt-1 text-xs text-muted-foreground">{{ reviews().length }} review(s)</p>
+    </div>
+
+    @if (canWriteReview() && !loading() && !loadError()) {
+      @if (myReview(); as ownReview) {
+        <button
+          type="button"
+          (click)="openEditForm()"
+          class="border-2 cursor-pointer border-border bg-secondary px-3 py-1.5 font-mono text-xs font-bold uppercase text-secondary-foreground shadow-[var(--shadow-2xs)] transition-transform active:translate-x-[2px] active:translate-y-[2px]"
+        >
+          Edit Review
+        </button>
+      } @else {
+        <button
+          type="button"
+          (click)="openCreateForm()"
+          class="border-2 cursor-pointer border-border bg-primary px-3 py-1.5 font-mono text-xs font-bold uppercase text-primary-foreground shadow-[var(--shadow-2xs)] transition-transform active:translate-x-[2px] active:translate-y-[2px]"
+        >
+          Write a Review
+        </button>
+      }
+    }
+  </div>
+
+  @if (loading()) {
+    <p class="py-5 font-mono text-sm text-muted-foreground">Loading reviews...</p>
+  } @else if (loadError(); as error) {
+    <p role="alert" class="py-5 font-mono text-sm font-bold text-destructive">{{ error }}</p>
+  } @else if (reviews().length === 0) {
+    <p class="py-5 font-mono text-sm text-muted-foreground">No reviews yet.</p>
+  } @else {
+    <div class="divide-y-2 divide-border">
+      @for (review of reviews(); track review.reviewId) {
+        <app-review
+          [review]="review"
+          [canDelete]="currentUser()?.id === review.authorId"
+          [deleting]="deletingReviewId() === review.reviewId"
+          (deleteRequested)="deleteReview($event)"
+        />
+      }
+    </div>
+  }
+
+  @if (formError(); as error) {
+    <p role="alert" class="mt-4 font-mono text-xs font-bold text-destructive">{{ error }}</p>
+  }
+
+  @if (formOpen()) {
+    <form
+      [formGroup]="reviewForm"
+      (ngSubmit)="submitReview()"
+      class="mt-5 space-y-3 border-2 border-border bg-background p-4"
+    >
+      <h3 class="font-mono text-xs font-bold uppercase text-foreground">
+        {{ editingReviewId() === null ? 'Write a Review' : 'Edit Your Review' }}
+      </h3>
+
+      <div>
+        <label for="reviewRating" class="block font-mono text-xs font-bold uppercase text-muted-foreground">
+          Rating (1–5)
+        </label>
+        <input
+          id="reviewRating"
+          type="number"
+          min="1"
+          max="5"
+          step="1"
+          formControlName="rating"
+          class="mt-1 w-full border-2 border-border bg-card px-3 py-2 font-mono text-sm text-foreground focus:outline-none"
+        />
+        @if (reviewForm.controls.rating.touched && reviewForm.controls.rating.invalid) {
+          <p class="mt-1 font-mono text-xs text-destructive">Choose a rating from 1 to 5.</p>
+        }
+      </div>
+
+      <div>
+        <label for="reviewComment" class="block font-mono text-xs font-bold uppercase text-muted-foreground">
+          Comment (optional)
+        </label>
+        <textarea
+          id="reviewComment"
+          rows="3"
+          maxlength="1000"
+          formControlName="comment"
+          class="mt-1 w-full border-2 border-border bg-card px-3 py-2 text-sm text-foreground focus:outline-none"
+        ></textarea>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button
+          type="submit"
+          [disabled]="submitting()"
+          class="border-2 cursor-pointer border-border bg-primary px-4 py-2 font-mono text-xs font-bold uppercase text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {{ submitting() ? 'Saving...' : editingReviewId() === null ? 'Submit Review' : 'Save Changes' }}
+        </button>
+        <button
+          type="button"
+          (click)="closeForm()"
+          [disabled]="submitting()"
+          class="border-2 cursor-pointer border-border bg-muted px-4 py-2 font-mono text-xs font-bold uppercase text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  }
+</section>

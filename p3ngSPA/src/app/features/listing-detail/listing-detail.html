@@ -167,16 +167,15 @@
         </div>
 
         <div class="border-2 border-border bg-card p-4 shadow-[var(--shadow-sm)]">
-          <p class="font-mono text-xs font-bold uppercase text-muted-foreground">Rating</p>
-          @if (placeholderRating().score !== null) {
+          <p class="font-mono text-xs font-bold uppercase text-muted-foreground">Seller Rating</p>
+          @if (placeholderRating() !== null) {
             <p class="mt-1 font-mono text-base font-bold text-foreground">
-              ★ {{ placeholderRating().score | number:'1.1-1' }} / 5.0
-              <span class="text-xs font-normal text-muted-foreground">({{ placeholderRating().count }})</span>
+              ★ {{ placeholderRating() | number:'1.1-1' }} / 5.0
             </p>
           } @else {
             <p class="mt-1 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
               <span class="border border-border bg-muted px-2 py-0.5 font-mono text-xs uppercase text-foreground">
-                Coming Soon
+                No reviews yet
               </span>
             </p>
           }
@@ -214,5 +213,10 @@
         }
       </section>
     </article>
+    <app-reviews-container
+      [sellerId]="item.seller.id"
+      (averageRatingChange)="onAverageRatingChange($event)"
+      class="mt-6 block"
+    />
   }
 </section>

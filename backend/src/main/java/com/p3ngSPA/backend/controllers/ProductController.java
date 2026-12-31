@@ -44,7 +44,7 @@ public class ProductController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<Product> updatedProductById(@PathVariable Long id, @RequestBody ProductRequest req){
+    public ResponseEntity<Product> updateProductById(@PathVariable Long id, @RequestBody ProductRequest req){
         return ResponseEntity.ok(productService.updateProduct(id, req));
     }
 
@@ -52,5 +52,11 @@ public class ProductController {
     public ResponseEntity<Void> deleteProduct(@PathVariable Long id){
         productService.deleteProduct(id);
         return ResponseEntity.noContent().build(); 
+    }
+
+    @DeleteMapping("/{id}/listings")
+    public ResponseEntity<Void> clearListings(@PathVariable Long id) {
+        productService.clearListings(id);
+        return ResponseEntity.noContent().build();
     }
 }
