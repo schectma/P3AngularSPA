@@ -1,17 +1,18 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { CartService } from '../../core/services/cart-service';
+import { CartService, PlacedOrder } from '../../core/services/cart-service';
 
 @Component({
   selector: 'app-checkout',
   imports: [CurrencyPipe, ReactiveFormsModule, RouterLink],
   templateUrl: './checkout.html',
 })
-export class Checkout {
+export class Checkout implements OnInit {
   protected readonly cart = inject(CartService);
   private readonly fb = inject(FormBuilder);
+  protected readonly placed = signal<PlacedOrder | null>(null);
 
   protected readonly form = this.fb.nonNullable.group({
     cardNum: ['', [Validators.required, Validators.pattern(/^[0-9 ]{13,23}$/)]],
@@ -47,13 +48,22 @@ export class Checkout {
     },
   ];
 
+  ngOnInit() {
+    void this.cart.load();
+  }
+
   protected showError(key: string): boolean {
     const control = this.form.get(key);
     return !!control && control.touched && control.invalid;
   }
 
-  placeOrder() {
-    if (this.form.invalid) return;
-    // TODO: POST /api/orders/checkout. Never send the card fields.
+  async placeOrder() {
+    if (this.form.invalid || this.cart.busy()) return;
+    // The form is never sent: there is no payment processing.
+    const order = await this.cart.checkout();
+    if (order) {
+      this.form.reset();
+      this.placed.set(order);
+    }
   }
 }

@@ -33,6 +33,12 @@ export class App {
     const url = this.currentUrl();
     return url !== null && !ROUTES_WITHOUT_NAV.some((route) => url.startsWith(route));
   });
+
+  protected readonly isSidebarCollapsed = signal(false);
+
+  protected toggleSidebar() {
+      this.isSidebarCollapsed.update(value => !value);
+  }
   // ngOnInit(): void {
   //   this.apiService.getCategories().subscribe({
   //     next: categories => console.log('Categories API response:', categories),
