@@ -19,6 +19,7 @@ import com.p3ngSPA.backend.models.Listing;
 import com.p3ngSPA.backend.models.Order;
 import com.p3ngSPA.backend.models.OrderItem;
 import com.p3ngSPA.backend.models.SaleTypeEnum;
+import com.p3ngSPA.backend.models.User;
 import com.p3ngSPA.backend.repository.CartItemRepository;
 import com.p3ngSPA.backend.repository.CartRepository;
 import com.p3ngSPA.backend.repository.ListingRepository;
@@ -107,12 +108,17 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public OrderDetail findOrder(Long orderId, Long userId) {
-        Order order = orderRepository.findById(orderId).orElseThrow(this::notFound);
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(this::notFound);
+
         boolean isBuyer = order.getBuyer().getId().equals(userId);
-        List<OrderItem> visible = isBuyer ? order.getItems() : itemsSoldBy(order, userId);
+
+        List<OrderItem> visible = isBuyer
+                ? order.getItems()
+                : itemsSoldBy(order, userId);
 
         if (!isBuyer && visible.isEmpty()) {
-            throw notFound(); // don't reveal other people's orders
+            throw notFound();
         }
 
         return new OrderDetail(
@@ -122,11 +128,7 @@ public class OrderService {
                 OrderStatus.valueOf(order.getStatus()),
                 isBuyer ? order.getTotal() : totalOf(visible),
                 order.getCreatedAt(),
-                visible.stream()
-                        .map(i -> new OrderDetail.Item(i.getListing().getId(),
-                                i.getListing().getSeller().getId(),
-                                i.getListing().getName(), i.getQuantity(), i.getUnitPrice()))
-                        .toList());
+                toItems(visible));
     }
 
     /** Stock was already reserved when the pending order was made. */
@@ -158,16 +160,35 @@ public class OrderService {
     /** A seller sees only their own items, total and ID. */
     private OrderSummary toSummary(Order order, Long viewerId) {
         boolean isBuyer = order.getBuyer().getId().equals(viewerId);
-        List<OrderItem> visible = isBuyer ? order.getItems() : itemsSoldBy(order, viewerId);
 
-        return new OrderSummary(order.getId(), order.getBuyer().getId(), sellerIdsOf(visible),
+        List<OrderItem> visible = isBuyer
+                ? order.getItems()
+                : itemsSoldBy(order, viewerId);
+
+        return new OrderSummary(
+                order.getId(),
+                order.getBuyer().getId(),
+                sellerIdsOf(visible),
                 OrderStatus.valueOf(order.getStatus()),
                 isBuyer ? order.getTotal() : totalOf(visible),
-                order.getCreatedAt());
+                order.getCreatedAt(),
+                toItems(visible));
     }
 
     private List<Long> sellerIdsOf(List<OrderItem> items) {
-        return items.stream().map(i -> i.getListing().getSeller().getId()).distinct().toList();
+    List<Long> sellerIds = new ArrayList<>();
+
+        for (OrderItem item : items) {
+            Listing listing = item.getListing();
+            User seller = listing.getSeller();
+            Long sellerId = seller.getId();
+
+            sellerIds.add(sellerId);
+        }
+
+        return sellerIds.stream()
+                .distinct()
+                .toList();
     }
 
     private ResponseStatusException notFound() {
@@ -176,5 +197,22 @@ public class OrderService {
 
     private static ResponseStatusException error(HttpStatus status, String message) {
         return new ResponseStatusException(status, message);
+    }
+
+    private OrderDetail.Item toItem(OrderItem item) {
+        Listing listing = item.getListing();
+
+        return new OrderDetail.Item(
+                listing.getId(),
+                listing.getSeller().getId(),
+                listing.getName(),
+                item.getQuantity(),
+                item.getUnitPrice());
+    }
+
+    private List<OrderDetail.Item> toItems(List<OrderItem> items) {
+        return items.stream()
+                .map(this::toItem)
+                .toList();
     }
 }

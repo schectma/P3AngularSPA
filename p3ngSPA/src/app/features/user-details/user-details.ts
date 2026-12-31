@@ -7,6 +7,7 @@ import { ListingCard } from '../../shared/listing-card/listing-card';
 import { OrderSummary, OrderSummaryCard } from './components/order-summary-card/order-summary-card';
 
 type Filter = 'all' | 'active' | 'inactive';
+type OrderRole = 'buyer' | 'seller';
 
 interface ListingPage {
   content: any[];
@@ -26,6 +27,9 @@ export class UserDetails {
   private readonly http = inject(HttpClient);
   private readonly fb = inject(FormBuilder);
   protected readonly auth = inject(AuthService);
+  protected readonly orderRole = signal<OrderRole>('buyer');
+  protected readonly orderPage = signal(0);
+
 
   // ---------- profile ----------
   protected readonly editing = signal(false);
@@ -54,26 +58,45 @@ export class UserDetails {
       },
     };
   });
+
   protected readonly listingPages = computed(() => {
     const res = this.listings.hasValue() ? this.listings.value() : undefined;
     return res?.totalPages ?? res?.page?.totalPages ?? 0;
   });
 
 
-  protected readonly orderPage = signal(0);
-  protected readonly orders = httpResource<{ orders: OrderSummary[] }>(() =>
-    this.auth.currentUser() ? '/api/orders?role=buyer' : undefined,
+  protected readonly orders = httpResource<{ orders: OrderSummary[] }>(() => {
+    if (!this.auth.currentUser()) return undefined;
+
+    return {
+      url: '/api/orders',
+      params: {
+        role: this.orderRole(),
+      },
+    };
+  });
+
+  private readonly allOrders = computed(
+    () => this.orders.value()?.orders ?? [],
   );
-  private readonly allOrders = computed(() =>
-    this.orders.hasValue() ? this.orders.value().orders : [],
+
+  protected readonly orderPages = computed(
+    () => Math.ceil(this.allOrders().length / ORDERS_PER_PAGE),
   );
-  protected readonly orderPages = computed(() =>
-    Math.ceil(this.allOrders().length / ORDERS_PER_PAGE),
-  );
+
   protected readonly visibleOrders = computed(() => {
     const start = this.orderPage() * ORDERS_PER_PAGE;
-    return this.allOrders().slice(start, start + ORDERS_PER_PAGE);
+
+    return this.allOrders().slice(
+      start,
+      start + ORDERS_PER_PAGE,
+    );
   });
+
+  protected setOrderRole(value: OrderRole): void {
+    this.orderRole.set(value);
+    this.orderPage.set(0);
+  }
 
   setFilter(value: string) {
     this.filter.set(value as Filter);

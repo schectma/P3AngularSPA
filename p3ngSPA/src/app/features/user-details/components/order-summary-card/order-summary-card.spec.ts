@@ -12,6 +12,7 @@ describe('OrderSummaryCard', () => {
     total: 99.99,
     createdAt: '2026-01-01T12:00:00Z',
     items: [],
+    sellerIds: [],
   };
 
   beforeEach(async () => {

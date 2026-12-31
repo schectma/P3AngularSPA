@@ -1,26 +1,25 @@
 package com.p3ngSPA.backend.controllers;
 
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.p3ngSPA.backend.dto.OrderSummary;
 import com.p3ngSPA.backend.models.User;
@@ -51,7 +50,7 @@ class OrderControllerTest {
     @Test
     void checkoutReturnsTheCreatedOrder() throws Exception {
         when(orderService.checkout(1L)).thenReturn(new OrderSummary(5L, 1L, List.of(2L),
-                OrderSummary.OrderStatus.PAID, new BigDecimal("25.00"), Instant.now()));
+                OrderSummary.OrderStatus.PAID, new BigDecimal("25.00"), Instant.now(), List.of()));
 
         mvc.perform(post("/orders/checkout").with(loggedIn()).with(csrf()))
            .andExpect(status().isCreated())
