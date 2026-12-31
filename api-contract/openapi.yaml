@@ -2212,8 +2212,16 @@ components:
         - $ref: '#/components/schemas/OrderReceipt'
         - type: object
           required:
+            - buyerId
+            - sellerIds
             - createdAt
           properties:
+            buyerId:
+              $ref: '#/components/schemas/Id'
+            sellerIds:
+              type: array
+              items:
+                $ref: '#/components/schemas/Id'
             createdAt:
               type: string
               format: date-time
