@@ -53,6 +53,16 @@ export class AuthService {
       .pipe(map(res => res.available));
   }
 
+  public async getUserById(id: number): Promise<User | undefined> {
+    try {
+      return await firstValueFrom(
+        this.http.get<User>(`${API}/user/${id}`)
+      );
+    } catch {
+      return undefined;
+    }
+  }
+
   async login(email: string, password: string): Promise<AuthResult> {
     try {
       const res = await firstValueFrom(
