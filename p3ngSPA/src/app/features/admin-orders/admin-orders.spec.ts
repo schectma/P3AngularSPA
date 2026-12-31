@@ -42,7 +42,7 @@ describe('AdminOrders', () => {
 
     console.log(component.orders);
 
-    expect(rows.length).toBe(1);
+    expect(rows.length).    toBe(1);
     expect(rows[0].textContent).toContain('49.99');
     expect(rows[0].textContent).toContain('paid');
   });
