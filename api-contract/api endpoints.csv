@@ -26,6 +26,7 @@ POST,/orders/checkout,"placing order: decrement stock and empty cart. Fails if s
 GET,/orders,"your orders (role=buyer, default) or orders for your items (role=seller). Query: role",,"{orders:[{orderId, status, total, createdAt}]}"
 GET,/orders/{orderId},viewing a specific order. Sellers see only their own items,,"{orderId, status, total, createdAt, items:[{listingId, title, quantity, price}]}"
 POST,/orders/{orderId}/pay,auction winner pays for a pending order,"{payment:{cardNum, expDate, securityNum}, shippingAddress?}","{orderId, status, total}"
+GET,/admin/orders,"[Admin] view all orders across all users",,"{orders:[{orderId, buyerId, sellerIds, status, total, createdAt}]}"
 ,,,,
 GET,/trades,list of trades. Query: status,,"{trades:[{tradeId, initiatorId, recipientId?, offerProductId, requestedProductId, status}]}"
 POST,/trades,creating a trade listing (initiator = logged-in user),"{offerProductId, requestedProductId, message}",{tradeId}
