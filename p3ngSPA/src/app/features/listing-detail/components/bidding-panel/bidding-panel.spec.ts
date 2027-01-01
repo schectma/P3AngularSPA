@@ -11,6 +11,18 @@ describe('BiddingPanel', () => {
   let fixture: ComponentFixture<BiddingPanel>;
   let listingApi: { placeBid: ReturnType<typeof vi.fn> };
 
+  const updatedListing: ListingSummary = {
+    id: 7,
+    name: 'Used camera',
+    condition: 'used',
+    price: 12.5,
+    productName: 'Camera',
+    imageUrl: null,
+    saleType: 'auction',
+    stockQuantity: 2,
+    isActive: true,
+  };
+
   const savedBid: BidResponse = {
     bidId: 7,
     listingId: 7,

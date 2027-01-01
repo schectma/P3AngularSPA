@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { ListingSummary } from '../../../../core/models/listing.model';
-import { ListingApiService } from '../../../../core/services/listing-api-service';
+import { ListingSummary } from '../../core/models/listing.model';
+import { ListingApiService } from '../../core/services/listing-api-service';
 import { ListingCard } from './listing-card';
 
 describe('ListingCard', () => {
@@ -18,6 +18,7 @@ describe('ListingCard', () => {
     imageUrl: '/uploads/camera.png',
     saleType: 'auction',
     stockQuantity: 2,
+    isActive: true,
   };
 
   beforeEach(async () => {

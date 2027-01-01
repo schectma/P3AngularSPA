@@ -15,4 +15,5 @@ public class ListingSummary {
     private final String imageUrl;
     private final SaleTypeEnum saleType;
     private final Integer stockQuantity;
+    private final Boolean isActive;
 }

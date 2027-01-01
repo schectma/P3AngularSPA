@@ -21,6 +21,19 @@ public final class ListingSpecs {
                         cb.greaterThan(root.get("auctionEndsAt"), OffsetDateTime.now(ZoneOffset.UTC))));
     }
 
+    public static Specification<Listing> isInactive() {
+        return (root, query, cb) -> cb.or(
+                cb.isFalse(root.get("active")),
+                cb.and(
+                        cb.equal(root.get("saleType"), SaleTypeEnum.AUCTION),
+                        cb.lessThanOrEqualTo(root.get("auctionEndsAt"), OffsetDateTime.now(ZoneOffset.UTC))));
+    }
+
+    public static Specification<Listing> all() {
+        return (root, query, cb) -> cb.conjunction();
+    }
+
+
     public static Specification<Listing> hasSaleType(SaleTypeEnum saleType) {
         return (root, query, cb) ->
                 saleType == null ? null : cb.equal(root.get("saleType"), saleType);

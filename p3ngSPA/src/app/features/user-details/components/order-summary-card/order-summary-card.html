@@ -1,0 +1,82 @@
+
+<article class="flex h-full flex-col border-2 border-border bg-card">
+
+  <header class="space-y-2 border-b-2 border-border p-3 text-sm">
+
+    <div class="flex justify-between gap-2">
+      <span class="font-bold text-foreground">
+        Order #{{ order().orderId }}
+      </span>
+
+      <span class="border-2 border-border bg-accent px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-accent-foreground shadow-[var(--shadow-2xs)]">
+        {{ order().status === 'paid' ? 'Paid' : 'Pending' }}
+      </span>
+    </div>
+
+    <p class="font-mono font-bold uppercase text-muted-foreground">
+      {{ order().createdAt | date: 'medium' }}
+    </p>
+
+    <div class="flex justify-between gap-2 border-t border-border pt-2">
+      <span class="font-mono font-bold text-lg uppercase text-muted-foreground">
+        {{ type() }}
+      </span>
+
+      <span class="font-mono text-lg font-extrabold text-primary">
+        {{ order().total | currency }}
+      </span>
+    </div>
+
+    @if (isSeller()) {
+      <div class="flex justify-between">
+        <span class="font-mono font-bold text-xs text-muted-foreground">
+          @if (buyerLoading()) {
+            Loading buyer...
+          } @else if (buyer(); as user) {
+            BUYER: {{ user.displayname }}
+          } @else {
+            BUYER #{{ order().buyerId }}
+          }
+        </span>
+        <p class="text-right text-xs font-mono font-bold uppercase text-muted-foreground">
+          {{ order().items.length }} item(s) sold
+        </p>
+      </div>  
+      }
+
+  </header>
+
+  <ul class="max-h-80 flex-1 overflow-y-auto">
+
+    @for (item of order().items; track item.listingId) {
+      <li class="flex justify-between gap-3 border-b border-border px-3 py-3">
+
+        <div class="min-w-0 flex-1 text-xs">
+
+            <a
+              [routerLink]="['/listings', item.listingId]"
+              class="font-semibold text-foreground underline"
+            >
+              {{ item.title }}
+            </a>
+
+          <p class="mt-1 font-mono font-bold uppercase text-muted-foreground">
+            Quantity: {{ item.quantity }}
+          </p>
+
+        </div>
+
+        <span class="whitespace-nowrap font-mono text-xs font-bold">
+          {{ lineTotal(item.quantity, item.price) | currency }}
+        </span>
+
+      </li>
+    } @empty {
+      <li class="px-3 py-2 text-xs font-mono font-bold uppercase text-muted-foreground">
+        No item details.
+      </li>
+    }
+
+  </ul>
+
+</article>

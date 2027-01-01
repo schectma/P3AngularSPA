@@ -3,6 +3,7 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { catchError, combineLatest, finalize, of, switchMap, tap } from 'rxjs';
+import { CartService } from '../../core/services/cart-service';
 
 import { ListingApiService } from '../../core/services/listing-api-service';
 import type {
@@ -23,6 +24,7 @@ export class ListingDetail {
   private readonly api = inject(ListingApiService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly cart = inject(CartService);
 
   readonly id = input.required<string | number>();
   readonly isAdmin = this.auth.isAdmin;
@@ -92,6 +94,7 @@ export class ListingDetail {
   );
 
   readonly isAuction = computed(() => this.listing()?.saleType === 'auction');
+  readonly listingActive = computed(() => this.listing()?.active === true);
 
   readonly formattedCondition = computed(() => {
     const condition = this.listing()?.condition;
@@ -166,6 +169,6 @@ export class ListingDetail {
     if (!this.isLoggedIn() || !current || this.isOwner() || !current.active || current.stockQuantity < 1) {
       return;
     }
-    //will include api call once that is implemented
+    this.cart.add(current.id, 1)
   }
 }
