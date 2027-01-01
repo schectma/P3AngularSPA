@@ -59,7 +59,7 @@
                             (click)="select(category.id)"
                             [disabled]="busy()"
                             [attr.aria-current]="selectedId() === category.id ? 'true' : null"
-                            class="flex w-full items-center justify-between gap-2 border-2 border-border px-3 py-3 text-left font-bold transition-all hover:translate-x-[2px] hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
+                            class="flex w-full items-center justify-between gap-2 border-2 border-border px-3 py-3 text-left font-bold transition-all hover:translate-x-[2px] hover:text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
                             [class.bg-accent]="selectedId() === category.id"
                             [class.text-accent-foreground]="selectedId() === category.id"
                             [class.shadow-[var(--shadow-sm)]]="selectedId() === category.id"
