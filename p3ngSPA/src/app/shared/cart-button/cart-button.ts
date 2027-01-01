@@ -16,4 +16,5 @@ export class CartButton {
             0
         )
     );
+    private isLoggedIn = this.cart.isLoggedIn;
 }
