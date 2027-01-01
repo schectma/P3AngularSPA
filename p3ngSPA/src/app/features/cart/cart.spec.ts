@@ -15,9 +15,7 @@ describe('Cart', () => {
       providers: [
         provideRouter([]),
         { provide: CartService,
-          useValue: {
-            items: () => []
-          } 
+          useValue: service
         },
       ],
     });
