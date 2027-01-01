@@ -1,80 +1,151 @@
-<aside class="flex h-screen w-64 shrink-0 flex-col border-r-2 border-border bg-card p-4">
+<aside
+    class="fixed inset-y-0 left-0 z-50 flex flex-col border-r-2 border-border bg-card p-3 shadow-[var(--shadow-md)] transition-[width] duration-200"
+    [class.w-64]="!isCollapsed()"
+    [class.w-20]="isCollapsed()"
+    
+>
+    <div class="mb-8 flex items-center justify-between gap-2">
+        @if (!isCollapsed()) {
+            <a routerLink="/home" class="flex min-w-0 items-center gap-2">
+                <div class="flex size-10 shrink-0 items-center justify-center border-2 border-border bg-primary font-mono text-lg font-black text-primary-foreground shadow-[3px_3px_0px_0px] shadow-border">
+                    RV
+                </div>
+                <div class="min-w-0">
+                    <h2 class="truncate font-mono text-lg font-black uppercase">
+                        RETROVAULT
+                    </h2>
+                    <p class="font-mono text-[9px] uppercase text-muted-foreground">
+                        Marketplace for nostalgia
+                    </p>
+                </div>
+            </a>
+        } @else {
+            <a
+                routerLink="/home"
+                class="mx-auto flex size-10 shrink-0 items-center justify-center border-2 border-border bg-primary font-mono text-lg font-black text-primary-foreground shadow-[3px_3px_0px_0px] shadow-border"
+            >
+                RV
+            </a>
+        }
 
-    <div class="mb-8">
-        <h2 class="mb-6 font-mono text-xl font-bold uppercase">
-            RETROVAULT
-        </h2>
-
-        <nav class="flex flex-col gap-2">
-            @for (link of topLinks; track link.path) {
-                <a
-                    [routerLink]="link.path"
-                    routerLinkActive="bg-accent hover:bg-accent text-accent-foreground"
-                    [routerLinkActiveOptions]="{ exact: true }"
-                    class="border-2 border-transparent px-3 py-2 font-mono text-sm font-bold uppercase hover:border-border hover:opacity-90"
-                    
-                >
-                    {{ link.label }}
-                </a>
-            }
-        </nav>
+        <button
+            type="button"
+            (click)="toggleSidebar()"
+            [attr.aria-label]="isCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+        >
+            {{ isCollapsed() ? '→' : '←' }}
+        </button>
     </div>
 
-    <div class="mt-auto">
+    <!-- Navigation -->
+    <nav aria-label="Main navigation" class="flex flex-col gap-2">
+        @if (!isCollapsed()) {
+            <p class="mb-2 px-2 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                Navigation
+            </p>
+        }
 
+        @for (link of topLinks; track link.path) {
+            <a
+                [routerLink]="link.path"
+                routerLinkActive="bg-accent border-border text-accent-foreground shadow-[var(--shadow-2xs)]"
+                [routerLinkActiveOptions]="{ exact: true }"
+                class="flex min-h-11 items-center border-2 border-transparent px-3 py-2 font-mono text-sm font-bold uppercase transition-colors hover:border-border hover:bg-muted hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                [class.justify-center]="isCollapsed()"
+                [attr.title]="isCollapsed() ? link.label : null"
+                [attr.aria-label]="isCollapsed() ? link.label : null"
+            >
+                @if (!isCollapsed()) {
+                    {{ link.label }}
+                } @else {
+                    <span>{{ link.label.charAt(0) }}</span>
+                }
+            </a>
+        }
+    </nav>
+
+    <!-- Account section -->
+    <div class="mt-auto">
         @if (isLoggedIn()) {
-            <a class="flex flex-col gap-3" routerLink="/account">
+            <div class="flex flex-col gap-3">
             @if (isAdmin()){
                 <nav class="flex flex-col gap-3">
                     @for (link of adminLinks; track link.path) {
                         <a
                             [routerLink]="link.path"
-                            routerLinkActive="bg-accent hover:bg-accent text-accent-foreground"
+                            routerLinkActive="bg-accent border-border text-accent-foreground shadow-[var(--shadow-2xs)]"
                             [routerLinkActiveOptions]="{ exact: true }"
-                            class="border-2 border-transparent px-3 py-2 font-mono text-sm font-bold uppercase hover:border-border hover:opacity-90"
-                            
+                            class="flex min-h-11 items-center border-2 border-transparent px-3 py-2 font-mono text-sm font-bold uppercase transition-colors hover:border-border hover:text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            [class.justify-center]="isCollapsed()"
+                            [attr.title]="isCollapsed() ? link.label : null"
+                            [attr.aria-label]="isCollapsed() ? link.label : null"
                         >
-                            {{ link.label }}
+                            @if (!isCollapsed()) {
+                                {{ link.label }}
+                            } @else {
+                                <span>{{ link.label.charAt(0) }}</span>
+                            }
                         </a>
                     }
                 </nav>
             }
             <div class="flex flex-col gap-3 border-t-2 border-border pt-4">
-            <div class="flex flex-col gap-3" >
-
-                <a class="flex items-center gap-3" routerLink="/account">
-                    <div class="flex size-10 items-center justify-center border-2 border-border bg-muted font-mono font-bold">
-                        
+                <div
+                    routerLink="/account"
+                    class="flex min-w-0 items-center gap-3 border-2 border-transparent p-2 hover:border-border hover:bg-muted"
+                    [class.justify-center]="isCollapsed()"
+                    [attr.title]="isCollapsed() ? displayName() : null"
+                >
+                    <div class="flex size-10 shrink-0 items-center justify-center border-2 border-border bg-muted font-mono text-lg font-bold">
                         {{ displayName().charAt(0).toUpperCase() }}
                     </div>
 
-                    <div class="min-w-0">
-                        <p class="font-mono text-xs uppercase text-muted-foreground">
-                            Account
-                        </p>
-
-                        <p class="truncate font-bold">
-                            Hi, {{ displayName() }}
-                        </p>
-                    </div>
-                </a>
+                    @if (!isCollapsed()) {
+                        <div class="min-w-0">
+                            <p class="font-mono text-[10px] uppercase text-muted-foreground">
+                                Signed in as
+                            </p>
+                            <p class="truncate font-bold">
+                                {{ displayName() }}
+                            </p>
+                            <p class="font-mono text-[10px] uppercase text-muted-foreground">
+                                View profile →
+                            </p>
+                        </div>
+                    }
+                </div>
 
                 <button
                     type="button"
                     (click)="logout()"
-                    class="w-full border-2 border-border bg-muted px-3 py-2 text-left font-mono text-sm font-bold uppercase shadow-[3px_3px_0px_0px] shadow-border hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+                    class="flex min-h-10 w-full items-center justify-center border-2 border-border bg-muted px-3 py-2 font-mono text-xs font-bold uppercase shadow-[3px_3px_0px_0px] shadow-border transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:bg-destructive hover:text-destructive-foreground hover:shadow-none"
+                    [attr.title]="isCollapsed() ? 'Logout' : null"
                 >
-                    Logout
+                    @if (isCollapsed()) {
+                        <span>↪</span>
+                    } @else {
+                        Logout
+                    }
                 </button>
-            </div>
+            </div> </div>
         } @else {
             <a
                 routerLink="/login"
-                class="block w-full border-2 border-border bg-primary px-3 py-2 text-center font-mono text-sm font-bold uppercase text-primary-foreground shadow-[3px_3px_0px_0px] shadow-border hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+                class="flex min-h-10 items-center justify-center border-2 border-border bg-primary px-3 py-2 font-mono text-xs font-bold uppercase text-primary-foreground shadow-[3px_3px_0px_0px] shadow-border transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+                [attr.title]="isCollapsed() ? 'Login' : null"
             >
-                Login
+                @if (isCollapsed()) {
+                    Login
+                } @else {
+                    Login
+                }
             </a>
         }
-
     </div>
+
+    @if (!isCollapsed()) {
+        <p class="mt-4 text-center font-mono text-[9px] uppercase text-muted-foreground">
+            RETROVAULT
+        </p>
+    }
 </aside>
