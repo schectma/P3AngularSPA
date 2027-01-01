@@ -1,0 +1,67 @@
+<section class="mx-auto max-w-4xl px-4 py-8">
+  <header class="mb-6">
+    <p class="font-mono text-xs font-bold uppercase text-muted-foreground">
+      Saved Listings
+    </p>
+
+    <h1 class="mt-1 text-3xl font-extrabold text-foreground">
+      Your Favorites
+    </h1>
+  </header>
+
+  @if (error()) {
+    <p
+      role="alert"
+      class="mb-4 border-2 border-border bg-destructive p-4 text-destructive-foreground"
+    >
+      {{ error() }}
+    </p>
+  }
+
+  @if (loading()) {
+    <p class="text-muted-foreground">Loading favorites...</p>
+  } @else if (favorites().length === 0 && !error()) {
+    <div class="border-2 border-dashed border-border bg-card p-10 text-center shadow-[var(--shadow-sm)]">
+        <p>You haven't saved any listings yet.</p>
+
+        <a
+        routerLink="/listings"
+        class="mt-5 inline-block border-2 border-border bg-primary px-5 py-2 text-sm font-bold text-primary-foreground shadow-[var(--shadow-sm)] transition-transform active:translate-x-[2px] active:translate-y-[2px]"
+        >
+        Browse listings
+      </a>
+    </div>
+  } @else {
+    <ul class="space-y-4">
+      @for (favorite of favorites(); track favorite.listingId) {
+        <li class="border-2 border-border bg-card p-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <a
+                [routerLink]="['/listings', favorite.listingId]"
+                class="font-bold text-foreground underline"
+              >
+                {{ favorite.title }}
+              </a>
+
+              <p class="mt-2 font-mono text-lg text-primary">
+                {{ favorite.currentPrice | currency }}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              (click)="removeFavorite(favorite.listingId)"
+              [disabled]="removingId() !== null"
+              class="border-2 border-border bg-muted px-4 py-2 font-mono text-sm font-bold disabled:opacity-50"
+            >
+              {{ removingId() === favorite.listingId
+                  ? 'Removing...'
+                  : 'Remove' }}
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>

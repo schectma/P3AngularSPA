@@ -32,5 +32,11 @@ export const routes: Routes = [
         import('./features/admin-orders/admin-orders')
           .then(m => m.AdminOrders),
     },
+    {
+      path: 'favorites',
+      loadComponent: () =>
+        import('./features/favorites/favorites')
+          .then(m => m.Favorites)
+    },
     { path: '**', redirectTo: 'home' },
 ];
