@@ -92,4 +92,22 @@ class SecurityConfigTest {
 
         assertTrue(session.isInvalid());
     }
+
+    @Test
+    void anonymousCannotViewAdminOrders() throws Exception {
+        mvc.perform(get("/admin/orders"))
+        .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void normalUserCannotViewAdminOrders() throws Exception {
+        mvc.perform(get("/admin/orders").with(normalUser))
+        .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void adminCanAccessAdminOrders() throws Exception {
+        assertAllowed(mvc.perform(get("/admin/orders").with(admin))
+                .andReturn().getResponse().getStatus());
+    }
 }
