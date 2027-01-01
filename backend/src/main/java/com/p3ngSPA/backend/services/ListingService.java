@@ -9,6 +9,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.p3ngSPA.backend.dto.ListingSummary;
 import com.p3ngSPA.backend.dto.ListingRequest;
@@ -146,6 +148,8 @@ public class ListingService {
         if(listing.getSeller().getId() != userId)
             throw new UserNotMatchSellerException();
 
+        rejectAuctionWithBids(listing);
+
         if (req.saleType() == SaleTypeEnum.AUCTION) {
             if (req.auctionEndsAt() == null || !req.auctionEndsAt().isAfter(OffsetDateTime.now(ZoneOffset.UTC))) {
                 throw new InvalidAuctionEndTimeException();
@@ -177,6 +181,7 @@ public class ListingService {
             .orElseThrow(() -> new ListingNotFoundException(id));
         if(listing.getSeller().getId() != userId)
             throw new UserNotMatchSellerException();
+        rejectAuctionWithBids(listing);
         listingRepository.deleteById(id);
     }
 
@@ -233,5 +238,15 @@ public class ListingService {
             .stream()
             .map(BidResponse::from)
             .toList();
+    }
+
+    private void rejectAuctionWithBids(Listing listing) {
+        if (listing.getSaleType() == SaleTypeEnum.AUCTION
+                && bidRepository.existsByListingId(listing.getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Auction listings cannot be modified after the first bid"
+            );
+        }
     }
 }

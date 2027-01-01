@@ -9,4 +9,6 @@ import com.p3ngSPA.backend.models.Bid;
 public interface BidRepository extends JpaRepository<Bid, Long> {
 
     List<Bid> findByListingIdOrderByAmountDesc(Long listingId);
+
+    boolean existsByListingId(Long listingId);
 }
