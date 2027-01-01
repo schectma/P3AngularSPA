@@ -67,24 +67,30 @@
     <!-- Account section -->
     <div class="mt-auto">
         @if (isLoggedIn()) {
-            <a class="flex flex-col gap-3" routerLink="/account">
+            <div class="flex flex-col gap-3">
             @if (isAdmin()){
                 <nav class="flex flex-col gap-3">
                     @for (link of adminLinks; track link.path) {
                         <a
                             [routerLink]="link.path"
-                            routerLinkActive="bg-accent hover:bg-accent text-accent-foreground"
+                            routerLinkActive="bg-accent border-border text-accent-foreground shadow-[var(--shadow-2xs)]"
                             [routerLinkActiveOptions]="{ exact: true }"
-                            class="border-2 border-transparent px-3 py-2 font-mono text-sm font-bold uppercase hover:border-border hover:opacity-90"
-                            
+                            class="flex min-h-11 items-center border-2 border-transparent px-3 py-2 font-mono text-sm font-bold uppercase transition-colors hover:border-border hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            [class.justify-center]="isCollapsed()"
+                            [attr.title]="isCollapsed() ? link.label : null"
+                            [attr.aria-label]="isCollapsed() ? link.label : null"
                         >
-                            {{ link.label }}
+                            @if (!isCollapsed()) {
+                                {{ link.label }}
+                            } @else {
+                                <span>{{ link.label.charAt(0) }}</span>
+                            }
                         </a>
                     }
                 </nav>
             }
             <div class="flex flex-col gap-3 border-t-2 border-border pt-4">
-                <a
+                <div
                     routerLink="/account"
                     class="flex min-w-0 items-center gap-3 border-2 border-transparent p-2 hover:border-border hover:bg-muted"
                     [class.justify-center]="isCollapsed()"
@@ -107,7 +113,7 @@
                             </p>
                         </div>
                     }
-                </a>
+                </div>
 
                 <button
                     type="button"
@@ -121,7 +127,7 @@
                         Logout
                     }
                 </button>
-            </div> </a>
+            </div> </div>
         } @else {
             <a
                 routerLink="/login"

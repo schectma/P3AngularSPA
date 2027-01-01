@@ -1,115 +1,311 @@
-<section class="mx-auto max-w-5xl space-y-6 px-4 py-8 text-foreground">
-  <h1 class="text-3xl font-extrabold tracking-tight">Manage Catalog</h1>
+<section class="mx-auto w-full max-w-screen-2xl space-y-8 px-4 py-8 text-foreground sm:px-6 lg:px-8">
 
-  @if (error()) {
-    <p role="alert" class="border-2 border-border bg-destructive p-3 text-sm text-destructive-foreground">
-      {{ error() }}
-    </p>
-  }
+    <!-- Page header -->
+    <div class="flex flex-wrap items-end justify-between gap-4 border-b-2 border-border pb-6">
+        <div class="space-y-2">
+            <p class="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                Admin / Catalog Management
+            </p>
+            <h1 class="text-3xl font-black uppercase tracking-tight sm:text-4xl">
+                Manage Catalog
+            </h1>
+            <p class="text-sm text-muted-foreground">
+                Organize categories and manage the products available in your marketplace.
+            </p>
+        </div>
 
-  <div class="grid gap-6 md:grid-cols-[18rem_1fr]">
-    <!-- Categories -->
-    <div class="space-y-4 border-2 border-border bg-card p-4">
-      <h2 class="text-xl font-bold">Categories</h2>
-
-      <ul class="space-y-1">
-        @for (category of categories(); track category.id) {
-          <li>
-            <button type="button" (click)="select(category.id)" [disabled]="busy()"
-              [attr.aria-current]="selectedId() === category.id"
-              class="w-full border-2 border-border px-3 py-2 text-left"
-              [class.bg-accent]="selectedId() === category.id"
-              [class.text-accent-foreground]="selectedId() === category.id">
-              {{ category.name }}
-            </button>
-          </li>
-        } @empty {
-          <li class="text-sm text-muted-foreground">No categories yet.</li>
-        }
-      </ul>
-
-      <form [formGroup]="newCategory" (ngSubmit)="createCategory()" class="flex gap-2">
-        <input formControlName="name" aria-label="New category name" placeholder="New category"
-          class="min-w-0 flex-1 border-2 border-border bg-input px-2 py-1" />
-        <button type="submit" [disabled]="newCategory.invalid || busy()"
-          class="border-2 border-border bg-primary px-3 font-bold text-primary-foreground disabled:opacity-60">
-          Add
-        </button>
-      </form>
+        <div class="border-2 border-border bg-muted px-4 py-2 shadow-[var(--shadow-sm)]">
+            <p class="font-mono text-[10px] font-bold uppercase text-muted-foreground">
+                Total Categories
+            </p>
+            <p class="text-2xl font-black tabular-nums">
+                {{ categories().length }}
+            </p>
+        </div>
     </div>
 
-    <!-- Selected category -->
-    <div class="space-y-5 border-2 border-border bg-card p-4">
-      @if (selected(); as category) {
-        <form [formGroup]="renameForm" (ngSubmit)="renameCategory()" class="flex flex-wrap gap-2">
-          <input formControlName="name" aria-label="Category name"
-            class="flex-1 border-2 border-border bg-input px-2 py-1" />
-          <button type="submit" [disabled]="renameForm.invalid || busy()"
-            class="border-2 border-border px-3 py-1 disabled:opacity-60">Rename</button>
-          <button type="button" (click)="clearCategory()"
-            [disabled]="busy() || !productsLoaded() || categoryEmpty()"
-            class="border-2 border-border px-3 py-1 disabled:opacity-60">Clear products</button>
-          <button type="button" (click)="deleteCategory()" [disabled]="busy() || !categoryEmpty()"
-            class="border-2 border-border bg-destructive px-3 py-1 text-destructive-foreground disabled:opacity-60">
-            Delete category
-          </button>
-        </form>
+    <!-- Error message -->
+    @if (error()) {
+        <div
+            role="alert"
+            class="flex items-start gap-3 border-2 border-border bg-destructive p-4 text-destructive-foreground shadow-[var(--shadow-sm)]"
+        >
+            <span class="font-mono text-lg font-black">!</span>
+            <div class="min-w-0">
+                <p class="font-mono text-xs font-bold uppercase">Something went wrong</p>
+                <p class="mt-1 text-sm">{{ error() }}</p>
+            </div>
+        </div>
+    }
 
-        @if (productsLoaded() && !categoryEmpty()) {
-          <p class="text-sm text-muted-foreground">Clear all products before deleting this category.</p>
-        }
+    <div class="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
 
-        <ul class="divide-y divide-border">
-          @for (product of products(); track product.id) {
-            <li class="flex flex-wrap items-center gap-2 py-2">
-              <span class="flex-1">
-                <strong>{{ product.name }}</strong>:
-                {{ product.listingCount }} listing(s)
-              </span>
-              <button type="button" (click)="editProduct(product)" [disabled]="busy()"
-                class="border-2 border-border px-2">Edit</button>
-              <button type="button" (click)="clearListings(product)"
-                [disabled]="busy() || product.listingCount === 0"
-                class="border-2 border-border px-2 disabled:opacity-60">Clear listings</button>
-              <button type="button" (click)="deleteProduct(product)"
-                [disabled]="busy() || product.listingCount > 0"
-                class="border-2 border-border bg-destructive px-2 text-destructive-foreground disabled:opacity-60">
-                Delete
-              </button>
-            </li>
-          } @empty {
-            <li class="py-2 text-sm text-muted-foreground">
-              {{ loadingProducts() ? 'Loading products...' : categoryEmpty() ? 'No products in this category.' : '' }}
-            </li>
-          }
-        </ul>
+        <!-- Categories panel -->
+        <aside class="h-fit space-y-5 border-2 border-border bg-card p-5 shadow-[var(--shadow-md)]">
+            <div class="flex items-center justify-between border-b-2 border-border pb-3">
+                <h2 class="font-mono text-lg font-black uppercase">
+                    Categories
+                </h2>
+                <span class="border-2 border-border bg-muted px-2 py-1 font-mono text-xs font-bold">
+                    {{ categories().length }}
+                </span>
+            </div>
 
-        <form [formGroup]="productForm" (ngSubmit)="saveProduct()" class="grid gap-2 sm:grid-cols-2">
-          <h3 class="font-bold sm:col-span-2">
-            {{ editingProductId() === null ? 'Add product' : 'Edit product' }}
-          </h3>
-          <input formControlName="name" aria-label="Product name" placeholder="Name"
-            class="border-2 border-border bg-input px-2 py-1" />
-          <select formControlName="categoryId" aria-label="Category"
-            class="border-2 border-border bg-input px-2 py-1">
-            @for (option of categories(); track option.id) {
-              <option [ngValue]="option.id">{{ option.name }}</option>
+            <ul class="space-y-2">
+                @for (category of categories(); track category.id) {
+                    <li>
+                        <button
+                            type="button"
+                            (click)="select(category.id)"
+                            [disabled]="busy()"
+                            [attr.aria-current]="selectedId() === category.id ? 'true' : null"
+                            class="flex w-full items-center justify-between gap-2 border-2 border-border px-3 py-3 text-left font-bold transition-all hover:translate-x-[2px] hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
+                            [class.bg-accent]="selectedId() === category.id"
+                            [class.text-accent-foreground]="selectedId() === category.id"
+                            [class.shadow-[var(--shadow-sm)]]="selectedId() === category.id"
+                        >
+                            <span class="truncate">{{ category.name }}</span>
+                            @if (selectedId() === category.id) {
+                                <span class="font-mono text-xs">→</span>
+                            }
+                        </button>
+                    </li>
+                } @empty {
+                    <li class="border-2 border-dashed border-border bg-muted p-4 text-center">
+                        <p class="font-mono text-xs font-bold uppercase text-muted-foreground">
+                            No categories yet
+                        </p>
+                    </li>
+                }
+            </ul>
+
+            <!-- Add category -->
+            <div class="space-y-3 border-t-2 border-border pt-4">
+                <h3 class="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    New Category
+                </h3>
+
+                <form [formGroup]="newCategory" (ngSubmit)="createCategory()" class="space-y-2">
+                    <input
+                        formControlName="name"
+                        aria-label="New category name"
+                        placeholder="Category name"
+                        class="w-full min-w-0 border-2 border-border bg-input px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                    />
+
+                    <button
+                        type="submit"
+                        [disabled]="newCategory.invalid || busy()"
+                        class="w-full border-2 border-border bg-primary px-4 py-2 font-mono text-xs font-bold uppercase text-primary-foreground shadow-[3px_3px_0px_0px] shadow-border transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                        + Add Category
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Selected category panel -->
+        <div class="min-w-0 space-y-6 border-2 border-border bg-card p-5 shadow-[var(--shadow-md)] sm:p-6">
+
+            @if (selected(); as category) {
+
+                <!-- Category header -->
+                <div class="space-y-4 border-b-2 border-border pb-5">
+                    <div class="space-y-1">
+                        <p class="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                            Selected Category
+                        </p>
+                        <h2 class="text-2xl font-black uppercase tracking-tight">
+                            {{ category.name }}
+                        </h2>
+                    </div>
+
+                    <!-- Category actions -->
+                    <form [formGroup]="renameForm" (ngSubmit)="renameCategory()" class="grid gap-2 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
+                        <input
+                            formControlName="name"
+                            aria-label="Category name"
+                            class="min-w-0 border-2 border-border bg-input px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                        />
+
+                        <button
+                            type="submit"
+                            [disabled]="renameForm.invalid || busy()"
+                            class="border-2 border-border bg-muted px-4 py-2 font-mono text-xs font-bold uppercase shadow-[var(--shadow-sm)] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none disabled:opacity-60"
+                        >
+                            Rename
+                        </button>
+
+                        <button
+                            type="button"
+                            (click)="clearCategory()"
+                            [disabled]="busy() || !productsLoaded() || categoryEmpty()"
+                            class="border-2 border-border bg-muted px-4 py-2 font-mono text-xs font-bold uppercase shadow-[var(--shadow-sm)] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            Clear Products
+                        </button>
+
+                        <button
+                            type="button"
+                            (click)="deleteCategory()"
+                            [disabled]="busy() || !categoryEmpty()"
+                            class="border-2 border-border bg-destructive px-4 py-2 font-mono text-xs font-bold uppercase text-destructive-foreground shadow-[var(--shadow-sm)] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            Delete Category
+                        </button>
+                    </form>
+
+                    @if (productsLoaded() && !categoryEmpty()) {
+                        <p class="border-l-4 border-border bg-muted px-3 py-2 text-xs text-muted-foreground">
+                            Clear all products before deleting this category.
+                        </p>
+                    }
+                </div>
+
+                <!-- Products list -->
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <h3 class="font-mono text-sm font-black uppercase tracking-wider">
+                            Products
+                        </h3>
+                        <span class="font-mono text-xs text-muted-foreground">
+                            {{ products().length }} product(s)
+                        </span>
+                    </div>
+
+                    <ul class="divide-y-2 divide-border border-y-2 border-border">
+                        @for (product of products(); track product.id) {
+                            <li class="flex flex-wrap items-center gap-3 py-4">
+                                <div class="min-w-0 flex-1">
+                                    <p class="truncate font-bold">
+                                        {{ product.name }}
+                                    </p>
+                                    <p class="mt-1 font-mono text-xs uppercase text-muted-foreground">
+                                        {{ product.listingCount }} listing(s)
+                                    </p>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button
+                                        type="button"
+                                        (click)="editProduct(product)"
+                                        [disabled]="busy()"
+                                        class="border-2 border-border bg-muted px-3 py-2 font-mono text-[10px] font-bold uppercase shadow-[2px_2px_0px_0px] shadow-border transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none disabled:opacity-60"
+                                    >
+                                        Edit
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        (click)="clearListings(product)"
+                                        [disabled]="busy() || product.listingCount === 0"
+                                        class="border-2 border-border bg-muted px-3 py-2 font-mono text-[10px] font-bold uppercase shadow-[2px_2px_0px_0px] shadow-border transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none disabled:cursor-not-allowed disabled:opacity-40"
+                                    >
+                                        Clear Listings
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        (click)="deleteProduct(product)"
+                                        [disabled]="busy() || product.listingCount > 0"
+                                        class="border-2 border-border bg-destructive px-3 py-2 font-mono text-[10px] font-bold uppercase text-destructive-foreground shadow-[2px_2px_0px_0px] shadow-border transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none disabled:cursor-not-allowed disabled:opacity-40"
+                                    >
+                                        Delete
+                                    </button>
+                                </div>
+                            </li>
+                        } @empty {
+                            <li class="py-8 text-center">
+                                @if (loadingProducts()) {
+                                    <p class="font-mono text-xs font-bold uppercase text-muted-foreground">
+                                        Loading products...
+                                    </p>
+                                } @else if (categoryEmpty()) {
+                                    <p class="font-mono text-xs font-bold uppercase text-muted-foreground">
+                                        No products in this category.
+                                    </p>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </div>
+
+                <!-- Product form -->
+                <div class="space-y-4 border-2 border-border bg-muted/50 p-4 sm:p-5">
+                    <div class="border-b-2 border-border pb-3">
+                        <p class="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                            Product Management
+                        </p>
+                        <h3 class="mt-1 text-lg font-black uppercase">
+                            {{ editingProductId() === null ? 'Add Product' : 'Edit Product' }}
+                        </h3>
+                    </div>
+
+                    <form [formGroup]="productForm" (ngSubmit)="saveProduct()" class="grid gap-4 sm:grid-cols-2">
+                        <div class="space-y-2">
+                            <label class="font-mono text-xs font-bold uppercase" for="product-name">
+                                Product Name
+                            </label>
+                            <input
+                                id="product-name"
+                                formControlName="name"
+                                placeholder="Enter product name"
+                                class="w-full border-2 border-border bg-input px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                            />
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="font-mono text-xs font-bold uppercase" for="product-category">
+                                Category
+                            </label>
+                            <select
+                                id="product-category"
+                                formControlName="categoryId"
+                                class="w-full border-2 border-border bg-input px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                            >
+                                @for (option of categories(); track option.id) {
+                                    <option [ngValue]="option.id">{{ option.name }}</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="flex flex-wrap gap-3 sm:col-span-2">
+                            <button
+                                type="submit"
+                                [disabled]="productForm.invalid || busy()"
+                                class="border-2 border-border bg-primary px-5 py-2 font-mono text-xs font-bold uppercase text-primary-foreground shadow-[3px_3px_0px_0px] shadow-border transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                {{ editingProductId() === null ? 'Save Product' : 'Update Product' }}
+                            </button>
+
+                            @if (editingProductId() !== null) {
+                                <button
+                                    type="button"
+                                    (click)="resetProductForm()"
+                                    class="border-2 border-border bg-card px-5 py-2 font-mono text-xs font-bold uppercase shadow-[3px_3px_0px_0px] shadow-border transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+                                >
+                                    Cancel
+                                </button>
+                            }
+                        </div>
+                    </form>
+                </div>
+
+            } @else {
+                <div class="flex min-h-72 flex-col items-center justify-center gap-4 text-center">
+                    <div class="flex size-16 items-center justify-center border-2 border-border bg-muted font-mono text-3xl font-black shadow-[var(--shadow-sm)]">
+                        ?
+                    </div>
+                    <div class="space-y-2">
+                        <h2 class="font-mono text-lg font-black uppercase">
+                            No Category Selected
+                        </h2>
+                        <p class="max-w-sm text-sm text-muted-foreground">
+                            Select a category from the sidebar to manage its products.
+                        </p>
+                    </div>
+                </div>
             }
-          </select>
-          <div class="flex gap-2 sm:col-span-2">
-            <button type="submit" [disabled]="productForm.invalid || busy()"
-              class="border-2 border-border bg-primary px-4 py-1 font-bold text-primary-foreground disabled:opacity-60">
-              Save
-            </button>
-            @if (editingProductId() !== null) {
-              <button type="button" (click)="resetProductForm()"
-                class="border-2 border-border px-4 py-1">Cancel</button>
-            }
-          </div>
-        </form>
-      } @else {
-        <p class="text-muted-foreground">Select a category to manage its products.</p>
-      }
+        </div>
     </div>
-  </div>
 </section>
