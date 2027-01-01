@@ -54,6 +54,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.DELETE, "/products/*", "/categories/*",
                         "/reports/*/remove-listing").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/reports").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/admin/orders").hasRole("ADMIN")
 
                 // Public
                 .requestMatchers(HttpMethod.POST, "/login", "/register").permitAll()
