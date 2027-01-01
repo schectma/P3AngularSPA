@@ -6,7 +6,7 @@ import { switchMap, map, startWith, catchError, of, finalize } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ListingFilters } from './components/listing-filters/listing-filters';
-import { ListingCard } from './components/listing-card/listing-card';
+import { ListingCard } from '../../shared/listing-card/listing-card';
 import { AuthService } from '../../core/services/auth-service';
 
 @Component({
@@ -27,6 +27,7 @@ export class Listings {
     ...(this.initialQuery ? { query: this.initialQuery } : {}),
     page: 0,
     size: 20,
+    isActive: true,
   });
 
   readonly loading = signal(true);
@@ -62,6 +63,7 @@ export class Listings {
       ...next,
       page: 0,
       size: prev.size ?? 20,
+      isActive: true,
     }));
   }
 

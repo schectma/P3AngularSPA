@@ -18,7 +18,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -31,7 +30,6 @@ import org.springframework.web.multipart.MultipartFile;
 import com.p3ngSPA.backend.dto.BidRequest;
 import com.p3ngSPA.backend.dto.ListingRequest;
 import com.p3ngSPA.backend.dto.ListingSummary;
-import com.p3ngSPA.backend.dto.StockUpdateRequest;
 import com.p3ngSPA.backend.models.ConditionEnum;
 import com.p3ngSPA.backend.models.Listing;
 import com.p3ngSPA.backend.models.SaleTypeEnum;
@@ -61,10 +59,11 @@ public class ListingController {
         @RequestParam(required = false) String query,
         @RequestParam(required = false) SaleTypeEnum saleType,
         @RequestParam(required = false) ConditionEnum condition,
+        @RequestParam(required = false) Boolean isActive,
         @ParameterObject @PageableDefault(size = 20, sort = "id") Pageable pageable) {
         return ResponseEntity.ok(
                 listingService.findListings(
-                        productId, categoryId, sellerId, minPrice, maxPrice, query, saleType, condition, pageable));
+                        isActive, productId, categoryId, sellerId, minPrice, maxPrice, query, saleType, condition, pageable));
     }
 
     //throws 400 bad request if NewListingRequest validation fails

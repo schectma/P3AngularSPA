@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, isActive, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 
@@ -61,7 +61,7 @@ describe('Listings', () => {
   });
 
   it('loads and renders the first page of listings', () => {
-    expect(listingsApi.getListings).toHaveBeenCalledWith({ page: 0, size: 20 });
+    expect(listingsApi.getListings).toHaveBeenCalledWith({ page: 0, size: 20, isActive: true});
     expect(component.items()).toEqual(page.content);
     expect(fixture.nativeElement.textContent).toContain('Used camera');
     expect(fixture.nativeElement.textContent).toContain('1 total listings');
@@ -72,12 +72,13 @@ describe('Listings', () => {
     component.onFiltersChange({ categoryId: 2, condition: 'used' });
     await fixture.whenStable();
 
-    expect(component.filters()).toEqual({ categoryId: 2, condition: 'used', page: 0, size: 20 });
+    expect(component.filters()).toEqual({ categoryId: 2, condition: 'used', page: 0, size: 20, isActive: true});
     expect(listingsApi.getListings).toHaveBeenLastCalledWith({
       categoryId: 2,
       condition: 'used',
       page: 0,
       size: 20,
+      isActive: true,
     });
   });
 
@@ -135,6 +136,7 @@ describe('Listings with a search query parameter', () => {
       query: 'camera',
       page: 0,
       size: 20,
+      isActive: true,
     });
     expect(searchInput.value).toBe('camera');
   });

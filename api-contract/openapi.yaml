@@ -138,6 +138,7 @@ paths:
         - $ref: '#/components/parameters/SaleTypeFilter'
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/IsActive'
       responses:
         '200':
           $ref: '#/components/responses/ListingPage'
@@ -645,7 +646,7 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/ServerError'
-  /place-order:
+  /orders/checkout:
     post:
       tags:
         - Orders
@@ -1733,6 +1734,16 @@ components:
         minimum: 1
         maximum: 100
         default: 20
+    IsActive:
+      name: isActive
+      in: query
+      required: false
+      description: Optional filter for listing activity. true, false, and null are distinct values; omitting the parameter means no activity filter is applied.
+      schema:
+        type:
+          - boolean
+          - 'null'
+
     CategoryFilter:
       name: category
       in: query
@@ -2045,6 +2056,11 @@ components:
             - active
             - sold
             - removed
+        isActive:
+          type:
+            - boolean
+            - 'null'
+          description: Whether the listing is currently active. This field is optional and nullable; null is a distinct value and must not be interpreted as true or false.
         imageUrl:
           type: string
           format: uri

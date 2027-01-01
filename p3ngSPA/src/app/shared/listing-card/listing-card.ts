@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { ListingSummary } from '../../../../core/models/listing.model';
-import { ListingApiService } from '../../../../core/services/listing-api-service';
+import { ListingSummary } from '../../core/models/listing.model';
+import { ListingApiService } from '../../core/services/listing-api-service';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 

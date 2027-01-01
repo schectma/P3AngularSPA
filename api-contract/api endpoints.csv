@@ -3,10 +3,10 @@ POST,/login,"log in, set HttpOnly session cookie","{email, password}","{user:{id
 POST,/register,"create an account, set HttpOnly session cookie","{email, displayname, password}","{id, email, displayname, role} + Cookie: session-id"
 POST,/logout,"End session, clear cookie",,204 no content
 ,,,,
-GET,/listings,"[Public] active listings. Query: category, minPrice, maxPrice, condition, saleType, page, limit",,"{listings:[{listingId, productId, sellerId, title, category, condition, saleType, price, status, imageUrl}], page, total}"
-GET,/listings/{listingId},"[Public] view specific listing. For auctions, price = current bid",,"{listingId, productId, sellerId, title, description, category, condition, saleType, price, stock, status, imageUrl, auctionEndsAt}"
-POST,/listings,"creating listing, listing will include productId. For auctions: price = starting bid, stock = 1","{productId, title, description, condition, saleType, price, stock, imageUrl, auctionEndsAt?}","{listingId, productId, sellerId, title, description, category, condition, saleType, price, stock, status, imageUrl, auctionEndsAt}"
-PATCH,/listings/{listingId},updating own listing (any subset of fields). Price changes create alerts. Not allowed once an auction has bids,"{productId?, title?, description?, condition?, price?, stock?, imageUrl?}","{listingId, productId, sellerId, title, description, category, condition, saleType, price, stock, status, imageUrl, auctionEndsAt}"
+GET,/listings,"[Public] active listings. Query: category, minPrice, maxPrice, condition, saleType, page, limit, isActive",,"{listings:[{listingId, productId, sellerId, title, category, condition, saleType, price, status, imageUrl, isActive}], page, total}"
+GET,/listings/{listingId},"[Public] view specific listing. For auctions, price = current bid",,"{listingId, productId, sellerId, title, description, category, condition, saleType, price, stock, status, imageUrl, isActive, auctionEndsAt}"
+POST,/listings,"creating listing, listing will include productId. For auctions: price = starting bid, stock = 1","{productId, title, description, condition, saleType, price, stock, imageUrl, auctionEndsAt?}","{listingId, productId, sellerId, title, description, category, condition, saleType, price, stock, status, imageUrl, isActive, auctionEndsAt}"
+PATCH,/listings/{listingId},updating own listing (any subset of fields). Price changes create alerts. Not allowed once an auction has bids,"{productId?, title?, description?, condition?, price?, stock?, imageUrl?}","{listingId, productId, sellerId, title, description, category, condition, saleType, price, stock, status, imageUrl, isActive, auctionEndsAt}"
 DELETE,/listings/{listingId},remove own listing (kept for order history). Not allowed once an auction has bids,,204 no content
 GET,/listings/{listingId}/bids,"[Public] bid history for an auction, highest first",,"{bids:[{bidId, listingId, bidderId, amount, createdAt}]}"
 POST,/listings/{listingId}/bids,place a bid above the current price; not on your own listing,{amount},"{bidId, listingId, bidderId, amount, createdAt}"
@@ -22,7 +22,7 @@ GET,/cart,get all items currently in cart,,"{cartId, items:[{itemId, listingId, 
 POST,/cart/items,add item to cart (fixed-price listings only),"{listingId, quantity}","{cartId, items:[{itemId, listingId, title, price, quantity}]}"
 PATCH,/cart/items/{itemId},for updating quantity of the item,{quantity},"{cartId, items:[{itemId, listingId, title, price, quantity}]}"
 DELETE,/cart/items/{itemId},deleting item from cart,,204 no content
-POST,/place-order,"placing order: decrement stock and empty cart. Fails if stock is insufficient. Test card data only, never stored or logged","{payment:{cardNum, expDate, securityNum}, shippingAddress?}","{orderId, status, total}"
+POST,/orders/checkout,"placing order: decrement stock and empty cart. Fails if stock is insufficient. Test card data only, never stored or logged","{payment:{cardNum, expDate, securityNum}, shippingAddress?}","{orderId, status, total}"
 GET,/orders,"your orders (role=buyer, default) or orders for your items (role=seller). Query: role",,"{orders:[{orderId, status, total, createdAt}]}"
 GET,/orders/{orderId},viewing a specific order. Sellers see only their own items,,"{orderId, status, total, createdAt, items:[{listingId, title, quantity, price}]}"
 POST,/orders/{orderId}/pay,auction winner pays for a pending order,"{payment:{cardNum, expDate, securityNum}, shippingAddress?}","{orderId, status, total}"

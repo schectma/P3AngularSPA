@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/services/auth-service';
 
@@ -14,8 +14,11 @@ export class SideBar {
     private readonly auth = inject(AuthService);
     private readonly router = inject(Router);
 
+    
     protected readonly isLoggedIn = this.auth.isLoggedIn;
     protected readonly displayName = signal(this.auth.currentUser()?.displayname ?? '');
+    isCollapsed = input(false);
+    toggle = output<void>();
     protected readonly isAdmin = this.auth.isAdmin;
 
     protected readonly topLinks = [
@@ -23,6 +26,11 @@ export class SideBar {
         { label: 'Create Listing', path: '/create-listing' },
         { label: 'View Listings', path: '/listings'},
     ];
+
+    toggleSidebar() {
+        this.toggle.emit();
+    }
+
 
     protected readonly adminLinks = [
         { label: 'Manage Catalog', path: '/catalog'},

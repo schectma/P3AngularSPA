@@ -36,6 +36,6 @@ public class SellerController {
             @PathVariable Long sellerId,
             @ParameterObject @PageableDefault(size = 20, sort = "id") Pageable pageable) {
         return ResponseEntity.ok(listingService.findListings(
-            null, null, sellerId, null, null, null, null, null, pageable));
+            true,null, null, sellerId, null, null, null, null, null, pageable));
     }
 }

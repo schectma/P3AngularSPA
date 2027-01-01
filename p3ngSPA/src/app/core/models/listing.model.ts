@@ -13,6 +13,7 @@ export interface ListingRequest {
   condition: ListingCondition;
   saleType: SaleType;
   auctionEndsAt?: string | null;
+  isActive?: boolean | null;
 }
 
 export interface BidRequest {
@@ -28,6 +29,7 @@ export interface ListingSummary {
   imageUrl: string | null;
   saleType: SaleType;
   stockQuantity: number;
+  isActive: boolean;
 }
 
 export interface ListingDetail {
@@ -60,6 +62,7 @@ export interface ListingFilters {
   page?: number;
   size?: number;
   sort?: string | string[];
+  isActive?: boolean | true;
 }
 
 export interface SpringPage<T> {
