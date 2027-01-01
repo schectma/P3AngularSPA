@@ -34,7 +34,6 @@ export class App {
     const url = this.currentUrl();
     return url !== null && !ROUTES_WITHOUT_NAV.some((route) => url.startsWith(route));
   });
-
   protected readonly isSidebarCollapsed = signal(false);
 
   protected toggleSidebar() {

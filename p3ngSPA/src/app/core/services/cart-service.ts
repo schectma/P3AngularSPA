@@ -40,6 +40,7 @@ export class CartService {
   readonly items = this.state.asReadonly();
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
+  readonly isLoggedIn = this.auth.isLoggedIn;
 
   /** Summed in cents to avoid floating point drift. */
   readonly subtotal = computed(
