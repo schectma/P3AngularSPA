@@ -29,6 +29,7 @@ describe('SellerApiService', () => {
     imageUrl: null,
     saleType: 'fixed',
     stockQuantity: 2,
+    isActive: true,
   };
 
   beforeEach(() => {

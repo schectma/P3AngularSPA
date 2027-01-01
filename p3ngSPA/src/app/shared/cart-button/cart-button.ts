@@ -16,5 +16,5 @@ export class CartButton {
             0
         )
     );
-    private isLoggedIn = this.cart.isLoggedIn;
+    private isLoggedIn = computed(() => this.cart.isLoggedIn);
 }
