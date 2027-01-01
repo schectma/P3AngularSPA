@@ -21,5 +21,11 @@ export const routes: Routes = [
       { path: 'catalog', loadComponent: () => import('./features/admin/catalog/catalog').then(m => m.Catalog)},
         ],
     },
+    {
+      path: 'admin/orders',
+      loadComponent: () =>
+        import('./features/admin-orders/admin-orders')
+          .then(m => m.AdminOrders),
+    },
     { path: '**', redirectTo: 'home' },
 ];
