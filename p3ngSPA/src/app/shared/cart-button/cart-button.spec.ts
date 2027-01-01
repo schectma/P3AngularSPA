@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
 import { CartButton } from './cart-button';
 import { CartService, CartItem } from '../../core/services/cart-service';
+import { AuthService } from '../../core/services/auth-service';
 
 describe('CartButton', () => {
   let component: CartButton;
@@ -25,7 +26,10 @@ describe('CartButton', () => {
         provideRouter([]),
         {
           provide: CartService,
-          useValue: { items: items.asReadonly() },
+          useValue: { 
+            items: items.asReadonly(),
+            isLoggedIn: () => true,
+           },
         },
       ],
     }).compileComponents();
