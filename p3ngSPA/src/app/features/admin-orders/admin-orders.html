@@ -1,7 +1,11 @@
 <section>
   <h1>Admin Orders</h1>
 
-  @if (orders.length === 0) {
+  @if (loading()) {
+    <p>Loading orders...</p>
+  } @else if (error()) {
+    <p role="alert">Unable to load orders.</p>
+  } @else if (orders().length === 0) {
     <p>No orders to display.</p>
   } @else {
     <table>
@@ -16,7 +20,7 @@
       </thead>
 
       <tbody>
-        @for (order of orders; track order.orderId) {
+        @for (order of orders(); track order.orderId) {
           <tr>
             <td>{{ order.orderId }}</td>
             <td>{{ order.buyerId }}</td>
