@@ -5,11 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.times;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -47,6 +49,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @ExtendWith(MockitoExtension.class)
 class ListingServiceTests {
@@ -383,5 +387,241 @@ class ListingServiceTests {
 
         verify(bidRepository, never())
                 .findByListingIdOrderByAmountDesc(99L);
+    }
+
+    @Test
+    void replaceListingRejectsAuctionWithBids() {
+        Listing auction = listing(
+                7L,
+                "Auction listing",
+                product(3L, "Novel"),
+                user(4L, "seller")
+        );
+
+        auction.setSaleType(SaleTypeEnum.AUCTION);
+        auction.setAuctionEndsAt(OffsetDateTime.now().plusDays(1));
+
+        when(listingRepository.findById(7L))
+                .thenReturn(Optional.of(auction));
+
+        when(bidRepository.existsByListingId(7L))
+                .thenReturn(true);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> listingService.replaceListing(
+                        7L,
+                        request(
+                                SaleTypeEnum.AUCTION,
+                                OffsetDateTime.now().plusDays(1),
+                                "Updated auction",
+                                null
+                        ),
+                        4L
+                )
+        );
+
+        assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
+        assertEquals("Auction listing", auction.getName());
+
+        verify(bidRepository).existsByListingId(7L);
+        verify(listingRepository, never()).saveAndFlush(any(Listing.class));
+    }
+
+    @Test
+    void replaceListingAllowsAuctionWithoutBids() {
+        Listing auction = listing(
+                7L,
+                "Auction listing",
+                product(3L, "Novel"),
+                user(4L, "seller")
+        );
+
+        auction.setSaleType(SaleTypeEnum.AUCTION);
+        auction.setAuctionEndsAt(OffsetDateTime.now().plusDays(1));
+
+        when(listingRepository.findById(7L))
+                .thenReturn(Optional.of(auction));
+
+        when(bidRepository.existsByListingId(7L))
+                .thenReturn(false);
+
+        when(productRepository.findById(3L))
+                .thenReturn(Optional.of(product(3L, "Novel")));
+
+        when(listingRepository.saveAndFlush(auction))
+                .thenReturn(auction);
+
+        listingService.replaceListing(
+                7L,
+                request(
+                        SaleTypeEnum.AUCTION,
+                        OffsetDateTime.now().plusDays(1),
+                        "Updated auction",
+                        null
+                ),
+                4L
+        );
+
+        assertEquals("Updated auction", auction.getName());
+
+        verify(bidRepository).existsByListingId(7L);
+        verify(listingRepository).saveAndFlush(auction);
+    }
+
+    @Test
+    void replaceListingRejectsChangingAuctionTypeAfterBids() {
+        Listing auction = listing(
+                7L,
+                "Auction listing",
+                product(3L, "Novel"),
+                user(4L, "seller")
+        );
+
+        auction.setSaleType(SaleTypeEnum.AUCTION);
+
+        when(listingRepository.findById(7L))
+                .thenReturn(Optional.of(auction));
+
+        when(bidRepository.existsByListingId(7L))
+                .thenReturn(true);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> listingService.replaceListing(
+                        7L,
+                        request(
+                                SaleTypeEnum.FIXED,
+                                null,
+                                "Fixed-price listing",
+                                null
+                        ),
+                        4L
+                )
+        );
+
+        assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
+        assertEquals(SaleTypeEnum.AUCTION, auction.getSaleType());
+
+        verify(listingRepository, never()).saveAndFlush(any(Listing.class));
+    }
+
+    @Test
+    void deleteListingRejectsAuctionWithBids() {
+        Listing auction = listing(
+                7L,
+                "Auction listing",
+                product(3L, "Novel"),
+                user(4L, "seller")
+        );
+
+        auction.setSaleType(SaleTypeEnum.AUCTION);
+        auction.setActive(true);
+
+        when(listingRepository.findById(7L))
+                .thenReturn(Optional.of(auction));
+
+        when(bidRepository.existsByListingId(7L))
+                .thenReturn(true);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> listingService.deleteListing(7L, 4L)
+        );
+
+        assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
+        assertTrue(auction.isActive());
+
+        verify(bidRepository).existsByListingId(7L);
+        verify(listingRepository, never()).deleteById(7L);
+        verify(listingRepository, never()).saveAndFlush(any(Listing.class));
+    }
+
+    @Test
+    void deleteListingAllowsAuctionWithoutBids() {
+        Listing auction = listing(
+                7L,
+                "Auction listing",
+                product(3L, "Novel"),
+                user(4L, "seller")
+        );
+
+        auction.setSaleType(SaleTypeEnum.AUCTION);
+        auction.setActive(true);
+
+        when(listingRepository.findById(7L))
+                .thenReturn(Optional.of(auction));
+
+        when(bidRepository.existsByListingId(7L))
+                .thenReturn(false);
+
+        listingService.deleteListing(7L, 4L);
+
+        assertTrue(auction.isActive());
+
+        verify(bidRepository).existsByListingId(7L);
+        verify(listingRepository).deleteById(7L);
+        verify(listingRepository, never()).saveAndFlush(any(Listing.class));
+    }
+
+    @Test
+    void replaceListingAllowsFixedPriceListing() {
+        Listing fixed = listing(
+                7L,
+                "Fixed listing",
+                product(3L, "Novel"),
+                user(4L, "seller")
+        );
+
+        fixed.setSaleType(SaleTypeEnum.FIXED);
+
+        when(listingRepository.findById(7L))
+                .thenReturn(Optional.of(fixed));
+
+        when(productRepository.findById(3L))
+                .thenReturn(Optional.of(product(3L, "Novel")));
+
+        when(listingRepository.saveAndFlush(fixed))
+                .thenReturn(fixed);
+
+        listingService.replaceListing(
+                7L,
+                request(
+                        SaleTypeEnum.FIXED,
+                        null,
+                        "Updated fixed listing",
+                        null
+                ),
+                4L
+        );
+
+        assertEquals("Updated fixed listing", fixed.getName());
+
+        verify(bidRepository, never()).existsByListingId(7L);
+        verify(listingRepository).saveAndFlush(fixed);
+    }
+
+    @Test
+    void deleteListingAllowsFixedPriceListing() {
+        Listing fixed = listing(
+                7L,
+                "Fixed listing",
+                product(3L, "Novel"),
+                user(4L, "seller")
+        );
+
+        fixed.setSaleType(SaleTypeEnum.FIXED);
+        fixed.setActive(true);
+
+        when(listingRepository.findById(7L))
+                .thenReturn(Optional.of(fixed));
+
+        listingService.deleteListing(7L, 4L);
+
+        assertTrue(fixed.isActive());
+
+        verify(bidRepository, never()).existsByListingId(7L);
+        verify(listingRepository).deleteById(7L);
+        verify(listingRepository, never()).saveAndFlush(any(Listing.class));
     }
 }
