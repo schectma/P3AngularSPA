@@ -1,35 +1,97 @@
-<section>
-  <h1>Admin Orders</h1>
+<section class="mx-auto w-full max-w-screen-2xl space-y-8 py-2 text-foreground">
+  <!-- Page header -->
+  <header class="flex flex-wrap items-end justify-between gap-4 border-b-2 border-border pb-6">
+    <div class="space-y-2">
+      <p class="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">
+        Admin / Order Management
+      </p>
+      <h1 class="text-3xl font-black uppercase tracking-tight sm:text-4xl">
+        Admin Orders
+      </h1>
+      <p class="text-sm text-muted-foreground">
+        Review all marketplace orders, buyer IDs, payment statuses, and totals.
+      </p>
+    </div>
+  </header>
 
   @if (loading()) {
-    <p>Loading orders...</p>
+    <div
+      role="status"
+      class="border-2 border-border bg-card p-10 text-center font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground shadow-[var(--shadow-md)]"
+    >
+      Loading orders...
+    </div>
   } @else if (error()) {
-    <p role="alert">Unable to load orders.</p>
+    <div
+      role="alert"
+      class="flex items-start gap-3 border-2 border-border bg-destructive p-4 text-destructive-foreground shadow-[var(--shadow-sm)]"
+    >
+      <span class="font-mono text-lg font-black" aria-hidden="true">!</span>
+      <div class="min-w-0">
+        <p class="font-mono text-xs font-bold uppercase tracking-wider">Something went wrong</p>
+        <p class="mt-1 text-sm">Unable to load orders.</p>
+      </div>
+    </div>
   } @else if (orders().length === 0) {
-    <p>No orders to display.</p>
+    <div class="border-2 border-dashed border-border bg-muted p-10 text-center shadow-[var(--shadow-sm)]">
+      <p class="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        No orders to display.
+      </p>
+    </div>
   } @else {
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Order ID</th>
-          <th scope="col">Buyer ID</th>
-          <th scope="col">Status</th>
-          <th scope="col">Total</th>
-          <th scope="col">Created</th>
-        </tr>
-      </thead>
+    <div class="border-2 border-border bg-card shadow-[var(--shadow-md)]">
+      <div class="flex items-center justify-between border-b-2 border-border bg-muted px-6 py-3">
+        <h2 class="font-mono text-sm font-black uppercase tracking-wider">
+          Orders
+        </h2>
+        <span class="font-mono text-xs font-bold uppercase tabular-nums text-muted-foreground">
+          {{ orders().length }} order(s)
+        </span>
+      </div>
 
-      <tbody>
-        @for (order of orders(); track order.orderId) {
-          <tr>
-            <td>{{ order.orderId }}</td>
-            <td>{{ order.buyerId }}</td>
-            <td>{{ order.status }}</td>
-            <td>{{ order.total | currency }}</td>
-            <td>{{ order.createdAt | date:'mediumDate' }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-sm">
+          <thead class="border-b-2 border-border bg-muted/60 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+            <tr>
+              <th scope="col" class="px-6 py-3.5 font-bold">Order ID</th>
+              <th scope="col" class="px-6 py-3.5 font-bold">Buyer ID</th>
+              <th scope="col" class="px-6 py-3.5 font-bold">Status</th>
+              <th scope="col" class="px-6 py-3.5 font-bold">Total</th>
+              <th scope="col" class="px-6 py-3.5 font-bold">Created</th>
+            </tr>
+          </thead>
+
+          <tbody class="divide-y-2 divide-border text-foreground">
+            @for (order of orders(); track order.orderId) {
+              <tr class="transition-colors hover:bg-muted/50">
+                <td class="whitespace-nowrap px-6 py-4 font-mono font-bold tabular-nums">
+                  {{ order.orderId }}
+                </td>
+
+                <td class="whitespace-nowrap px-6 py-4 font-mono tabular-nums text-muted-foreground">
+                  {{ order.buyerId }}
+                </td>
+
+                <td
+                  class="whitespace-nowrap px-6 py-4 font-mono font-extrabold"
+                  [class.text-chart-4]="order.status === 'paid'"
+                  [class.text-destructive]="order.status !== 'paid'"
+                >
+                  {{ order.status === 'paid' ? 'Paid' : 'Pending payment' }}
+                </td>
+
+                <td class="whitespace-nowrap px-6 py-4 font-mono font-extrabold tabular-nums text-primary">
+                  {{ order.total | currency }}
+                </td>
+
+                <td class="whitespace-nowrap px-6 py-4 font-mono text-xs uppercase text-muted-foreground">
+                  {{ order.createdAt | date: 'mediumDate' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
   }
 </section>
