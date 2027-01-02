@@ -22,6 +22,8 @@ import org.springframework.web.server.ResponseStatusException;
 import com.p3ngSPA.backend.dto.OrderSummary.OrderStatus;
 import com.p3ngSPA.backend.models.*;
 import com.p3ngSPA.backend.repository.*;
+import com.p3ngSPA.backend.dto.OrderSummary;
+import com.p3ngSPA.backend.dto.OrderSummary.OrderStatus;
 
 @ExtendWith(MockitoExtension.class)
 class OrderServiceTest {
@@ -176,5 +178,69 @@ class OrderServiceTest {
         when(orderRepository.findById(5L)).thenReturn(Optional.of(order("PAID")));
 
         assertStatus(HttpStatus.CONFLICT, () -> service.pay(5L, BUYER));
+    }
+
+    @Test
+    void findAllOrdersReturnsCompleteOrder() {
+        Order order = order(
+                "PAID",
+                listing(10L, 2L, 10),
+                listing(11L, 3L, 20)
+        );
+
+        when(orderRepository.findAll()).thenReturn(List.of(order));
+
+        List<OrderSummary> result = service.findAllOrders();
+
+        assertEquals(1, result.size());
+
+        OrderSummary summary = result.get(0);
+
+        assertEquals(5L, summary.orderId());
+        assertEquals(1L, summary.buyerId());
+        assertEquals(List.of(2L, 3L), summary.sellerIds());
+        assertEquals(OrderStatus.PAID, summary.status());
+        assertEquals(0, new BigDecimal("30.00").compareTo(summary.total()));
+
+        assertEquals(2, summary.items().size());
+
+        assertEquals(10L, summary.items().get(0).listingId());
+        assertEquals(2L, summary.items().get(0).sellerId());
+
+        assertEquals(11L, summary.items().get(1).listingId());
+        assertEquals(3L, summary.items().get(1).sellerId());
+
+        verify(orderRepository).findAll();
+    }
+
+    @Test
+    void findAllOrdersReturnsEmptyList() {
+        when(orderRepository.findAll()).thenReturn(List.of());
+
+        List<OrderSummary> result = service.findAllOrders();
+
+        assertTrue(result.isEmpty());
+
+        verify(orderRepository).findAll();
+    }
+
+    @Test
+    void findAllOrdersReturnsOrdersFromDifferentBuyers() {
+        Order first = order("PAID", listing(10L, 2L, 10));
+        Order second = order("PENDING_PAYMENT", listing(11L, 3L, 20));
+
+        first.setId(5L);
+        second.setId(6L);
+        second.setBuyer(user(4L));
+
+        when(orderRepository.findAll()).thenReturn(List.of(first, second));
+
+        List<OrderSummary> result = service.findAllOrders();
+
+        assertEquals(2, result.size());
+        assertEquals(List.of(5L, 6L),
+                result.stream().map(OrderSummary::orderId).toList());
+        assertEquals(List.of(1L, 4L),
+                result.stream().map(OrderSummary::buyerId).toList());
     }
 }

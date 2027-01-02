@@ -215,4 +215,27 @@ public class OrderService {
                 .map(this::toItem)
                 .toList();
     }
+
+    @Transactional(readOnly = true)
+    public List<OrderSummary> findAllOrders() {
+        return orderRepository.findAll()
+                .stream()
+                .map(this::toAdminSummary)
+                .toList();
+    }
+
+    private OrderSummary toAdminSummary(Order order) {
+        List<OrderItem> items = order.getItems();
+
+        return new OrderSummary(
+                order.getId(),
+                order.getBuyer().getId(),
+                sellerIdsOf(items),
+                OrderStatus.valueOf(order.getStatus()),
+                order.getTotal(),
+                order.getCreatedAt(),
+                toItems(items)
+        );
+    }
+
 }
