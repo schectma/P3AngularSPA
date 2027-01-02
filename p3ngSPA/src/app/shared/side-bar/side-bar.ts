@@ -25,6 +25,7 @@ export class SideBar {
         { label: 'Home', path: '/home' },
         { label: 'Create Listing', path: '/create-listing' },
         { label: 'View Listings', path: '/listings'},
+        { label: 'Favorites', path: '/favorites' },
     ];
 
     toggleSidebar() {
