@@ -1,49 +1,103 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Subject } from 'rxjs';
+import { vi } from 'vitest';
+
 import { AdminOrders } from './admin-orders';
+import {
+  AdminOrdersService,
+  AdminOrdersResponse,
+} from '../../core/services/admin-orders-service';
 
 describe('AdminOrders', () => {
   let fixture: ComponentFixture<AdminOrders>;
-  let component: AdminOrders;
+  let response$: Subject<AdminOrdersResponse>;
+
+  const serviceMock = {
+    getOrders: vi.fn(),
+  };
 
   beforeEach(async () => {
+    response$ = new Subject<AdminOrdersResponse>();
+
+    serviceMock.getOrders.mockReset();
+    serviceMock.getOrders.mockReturnValue(response$.asObservable());
+
     await TestBed.configureTestingModule({
       imports: [AdminOrders],
+      providers: [
+        {
+          provide: AdminOrdersService,
+          useValue: serviceMock,
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AdminOrders);
-    component = fixture.componentInstance;
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('creates the component', () => {
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should display an empty-state message', () => {
+  it('displays loading state while waiting for orders', () => {
     fixture.detectChanges();
-    const message = fixture.nativeElement.querySelector('p');
 
-    expect(message.textContent).toContain('No orders to display.');
+    expect(fixture.nativeElement.textContent)
+      .toContain('Loading orders...');
+
+    expect(serviceMock.getOrders).toHaveBeenCalledOnce();
   });
 
-  it('should display orders in a table', () => {
-    component.orders = [
-      {
-        orderId: 1,
-        buyerId: 10,
-        status: 'paid',
-        total: 49.99,
-        createdAt: '2026-12-30T12:00:00Z',
-      },
-    ];
+  it('displays returned orders', () => {
+    fixture.detectChanges();
+
+    response$.next({
+      orders: [
+        {
+          orderId: 1,
+          buyerId: 10,
+          sellerIds: [20],
+          status: 'paid',
+          total: 49.99,
+          createdAt: '2027-01-02T12:00:00Z',
+          items: [],
+        },
+      ],
+    });
 
     fixture.detectChanges();
 
     const rows = fixture.nativeElement.querySelectorAll('tbody tr');
 
-    console.log(component.orders);
-
     expect(rows.length).toBe(1);
     expect(rows[0].textContent).toContain('49.99');
-    expect(rows[0].textContent).toContain('paid');
+  });
+
+  it('displays the empty state after a successful empty response', () => {
+    fixture.detectChanges();
+
+    response$.next({ orders: [] });
+
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent)
+      .toContain('No orders to display.');
+
+    expect(fixture.nativeElement.textContent)
+      .not.toContain('Loading orders...');
+  });
+
+  it('displays an error when retrieval fails', () => {
+    fixture.detectChanges();
+
+    response$.error(new Error('Request failed'));
+
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent)
+      .toContain('Unable to load orders.');
+
+    expect(fixture.nativeElement.textContent)
+      .not.toContain('No orders to display.');
   });
 });
