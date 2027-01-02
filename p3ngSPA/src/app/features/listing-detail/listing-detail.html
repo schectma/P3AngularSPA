@@ -29,12 +29,18 @@
           } @else {
             <button
               type="button"
-              (click)="onAddToFavorite()"
-              [disabled]="!canInteractAsBuyer()"
+              (click)="toggleFavorite()"
+              [disabled]="favoriteBusy()"
+              [attr.aria-pressed]="isFavorite()"
               class="inline-flex cursor-pointer items-center border-2 border-border bg-card px-3.5 py-1.5 font-mono text-xs font-bold uppercase text-foreground shadow-[var(--shadow-2xs)] transition-transform hover:bg-accent hover:text-accent-foreground active:translate-x-[2px] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {{ isFavorite() ? 'Favorited' : 'Add to Favorite' }}
+              {{ isFavorite() ? 'Remove from Favorites' : 'Add to Favorite' }}
             </button>
+            @if (favoriteError()) {
+              <p role="alert" class="mt-2 text-sm text-destructive">
+                {{ favoriteError() }}
+              </p>
+            }
           }
 
           <!-- SPOT 1: Place Bid for auctions, Add to Cart for fixed-price listings (logged-in non-owners only) -->

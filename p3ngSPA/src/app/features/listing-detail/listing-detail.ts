@@ -14,6 +14,9 @@ import { BiddingPanel } from './components/bidding-panel/bidding-panel';
 import { ReviewsContainer } from './components/reviews-container/reviews-container';
 import { AuthService } from '../../core/services/auth-service';
 
+import { firstValueFrom } from 'rxjs';
+import { FavoriteApiService } from '../../core/services/favorite-api-service';
+
 @Component({
   imports: [CommonModule, RouterLink, BiddingPanel, ReviewsContainer],
   selector: 'app-listing-detail',
@@ -25,6 +28,7 @@ export class ListingDetail {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly cart = inject(CartService);
+  private readonly favoritesApi = inject(FavoriteApiService);
 
   readonly id = input.required<string | number>();
   readonly isAdmin = this.auth.isAdmin;
@@ -38,6 +42,10 @@ export class ListingDetail {
 
   readonly deleting = signal(false);
   readonly deleteError = signal<string | null>(null);
+
+  readonly isFavorite = signal(false);
+  readonly favoriteBusy = signal(false);
+  readonly favoriteError = signal<string | null>(null);
 
   readonly listing = toSignal<ListingDetailData | null>(
     combineLatest([toObservable(this.id), toObservable(this.refreshCounter)]).pipe(
@@ -104,13 +112,16 @@ export class ListingDetail {
     return condition.replace('_', ' ');
   });
 
-  readonly isFavorite = signal(false);
-
   constructor() {
     effect(() => {
       if (!this.isLoggedIn() || this.isOwner()) {
         this.bidPanelOpen.set(false);
         this.bidSuccess.set(null);
+        this.isFavorite.set(false);
+        return;
+      }
+      if (this.listing()) {
+        void this.loadFavoriteStatus();
       }
     });
   }
@@ -170,5 +181,55 @@ export class ListingDetail {
       return;
     }
     this.cart.add(current.id, 1)
+  }
+
+  async loadFavoriteStatus(): Promise<void> {
+    if (!this.isLoggedIn()) return;
+
+    const listing = this.listing();
+    if (!listing) return;
+
+    try {
+      const response = await firstValueFrom(
+        this.favoritesApi.getFavorites()
+      );
+
+      this.isFavorite.set(
+        response.favorites.some(
+          favorite => favorite.listingId === listing.id
+        )
+      );
+    } catch {
+      this.favoriteError.set('Could not check favorite status.');
+    }
+  }
+
+  async toggleFavorite(): Promise<void> {
+    const listing = this.listing();
+
+    if (!listing || !this.isLoggedIn() || this.favoriteBusy()) return;
+
+    this.favoriteBusy.set(true);
+    this.favoriteError.set(null);
+
+    try {
+      if (this.isFavorite()) {
+        await firstValueFrom(
+          this.favoritesApi.removeFavorite(listing.id)
+        );
+
+        this.isFavorite.set(false);
+      } else {
+        await firstValueFrom(
+          this.favoritesApi.addFavorite(listing.id)
+        );
+
+        this.isFavorite.set(true);
+      }
+    } catch {
+      this.favoriteError.set('Could not update favorite.');
+    } finally {
+      this.favoriteBusy.set(false);
+    }
   }
 }

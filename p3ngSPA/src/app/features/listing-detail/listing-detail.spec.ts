@@ -10,6 +10,7 @@ import { ReviewApiService } from '../../core/services/review-api-service';
 import { SellerApiService } from '../../core/services/seller-api-service';
 import { ListingDetail as ListingDetailData } from '../../core/models/listing.model';
 import { ListingDetail } from './listing-detail';
+import { FavoriteApiService } from '../../core/services/favorite-api-service';
 
 describe('ListingDetail', () => {
   let component: ListingDetail;
@@ -44,6 +45,16 @@ describe('ListingDetail', () => {
     active: true,
   };
 
+  const favoritesApi = {
+    getFavorites: vi.fn(() => of({ favorites: [] })),
+    addFavorite: vi.fn(() => of({
+      listingId: 12,
+      title: 'Game Boy',
+      currentPrice: 49.99
+    })),
+    removeFavorite: vi.fn(() => of(undefined))
+  };
+
   beforeEach(async () => {
     authUser = signal<User | null>({
       id: 10,
@@ -70,6 +81,10 @@ describe('ListingDetail', () => {
             currentUser: authUser.asReadonly(),
             isLoggedIn: computed(() => authUser() !== null),
           },
+        },
+        {
+          provide: FavoriteApiService,
+          useValue: favoritesApi
         },
         provideRouter([]),
       ],
