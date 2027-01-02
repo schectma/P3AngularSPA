@@ -791,6 +791,38 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/ServerError'
+  /admin/orders:
+    get:
+      tags:
+        - Orders
+      summary: 'Admin only: list all orders'
+      operationId: getAdminOrders
+      description: >
+        Returns orders across all users, including buyer and seller
+        information. Requires the ADMIN role.
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - orders
+                properties:
+                  orders:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OrderSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
   /trades:
     get:
       tags:
@@ -2183,11 +2215,41 @@ components:
         - $ref: '#/components/schemas/OrderReceipt'
         - type: object
           required:
+            - buyerId
+            - sellerIds
             - createdAt
+            - items
           properties:
+            buyerId:
+              $ref: '#/components/schemas/Id'
+            sellerIds:
+              type: array
+              items:
+                $ref: '#/components/schemas/Id'
             createdAt:
               type: string
               format: date-time
+            items:
+              type: array
+              items:
+                type: object
+                required:
+                  - listingId
+                  - sellerId
+                  - title
+                  - quantity
+                  - price
+                properties:
+                  listingId:
+                    $ref: '#/components/schemas/Id'
+                  sellerId:
+                    $ref: '#/components/schemas/Id'
+                  title:
+                    type: string
+                  quantity:
+                    $ref: '#/components/schemas/Quantity'
+                  price:
+                    $ref: '#/components/schemas/Money'
     TradeSummary:
       type: object
       required:
